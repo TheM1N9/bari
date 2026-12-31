@@ -1,0 +1,57 @@
+# బరి · BARI
+
+[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.0/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
+
+Choose **Two players** to share a computer, **Play the computer** to face Easy, Normal or Hard, or **Watch a fight** to let two computer players compete. There is no network multiplayer. Touch controls are available in solo mode.
+
+## How to play
+
+The pale bird starts on the left. The red bird starts on the right. The upper bars show balance and the thin blue bars show stamina. Win two rounds to take the match.
+
+| Action | Player 1 | Player 2 | Standard gamepad |
+|---|---|---|---|
+| Move and circle | W A S D | Arrow keys | Left stick or D-pad |
+| Peck | F | J | X or Square |
+| Wing slap | G | K | Y or Triangle |
+| Kick | H | L | B or Circle |
+| Leap | Space | I | A or Cross |
+| Guard | Q | U | Shoulder buttons |
+| Pause or resume | Esc | Esc | Start |
+
+With one controller in a two-player game, the keyboard controls player one and the controller operates player two. With two controllers, each gets one player. Some keyboards drop simultaneous presses.
+
+- Hold guard and peck at close range to lock necks. Tap attacks to win the push and throw.
+- Hold guard and kick for an air flurry. Hold guard and leap to fly over the opponent.
+- Kick while closing from more than 0.78 m away to charge. Beyond 1 m, a kick always triggers a charge.
+- Leap while moving away to hop back. Leap while circling to side-step. Guard while moving in to duck under.
+- Tap attacks to get up during the eight-second count. A third knockdown ends the round.
+
+## Setting and rules
+
+The game takes place in a fictional Sankranti ring near Bhimavaram. [TV9 Telugu](https://tv9telugu.com/andhra-pradesh/nemali-punju-won-one-crore-kodi-pandem-bet-in-tadepalligudem-watch-video-1447534.html) uses డింకీ పందెం for a bladeless contest in West Godavari. [BIG TV Telugu](https://www.bigtvlive.com/lifestyle/from-training-to-feeding-how-fighting-roosters-are-prepared-under-new-rules.html) describes weight matching and a three-round format.
+
+The boundary rule draws on a [Tamil Nadu account](https://caleidoscope.in/art-culture/cock-fighting-in-tamilnadu). The inactivity rule draws on a [Thai account](https://www.siamfightmag.com/en/muay-thai-and-cockfighting/). The rules screen labels those influences separately. All scores, timing, limits and numerical thresholds are game design choices. No betting, blades or graphic injuries are depicted.
+
+The [rulebook](src/rules.js) drives the referee and the move table. The [simulation](src/sim.js) runs at 120 Hz. [Strikes](src/moves.js) use points on the attacking limb and simplified collision shapes on the opponent with 4–6 mm of tolerance. Visible feather tips are excluded. Jumps combine estimated gravity and lift with scripted steering. Free movement, contact and the player's inputs determine the outcome. The spectators remain a mirrored panorama.
+
+[Regional research](../research/Godavari.md) · [Footage study](../footage/EVIDENCE.md) · [Audio sources and credits](../bout/audio/raw/sources.json)
+
+## Build and checks
+
+Run from the repository root with Node.js installed. The game directory links to the shared build dependencies. Chrome tests use Playwright and target macOS with Metal. Recreating the sound files also requires FFmpeg.
+
+```sh
+npm ci --prefix build
+cd game
+node build.cjs
+node check.mjs 100 normal normal
+node rulestest.mjs
+node reach.mjs
+node rigcheck.mjs 1000 1
+node playtest.cjs
+node padtest.cjs
+```
+
+The game already includes the audio. To rebuild it, run `node sounds.mjs` from this directory and then rerun `node build.cjs`. The original clips are in [the public bout sources](../bout/audio/raw/). The HTML also includes font and Three.js licenses.
+
+The match audit checks scores, stamina, balance, cooldowns, combo length and contact gaps. The rig check samples a seeded match at the specified stride. Passing one seed does not cover every possible pose. The browser tests cover keyboard play, simulated controllers and emulated phone layouts. Physical phone and gamepad testing is still outstanding.
