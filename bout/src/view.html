@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>బరి · BARI — Bhimavaram</title>
+<style>
+@font-face{font-family:M;src:url(@font1);font-weight:200 800}
+@font-face{font-family:B;src:url(@font2);font-weight:700}
+@font-face{font-family:Telugu;src:url(@font3);font-weight:700}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--cream:#fff0d8;--gold:#efb66f;--ember:#ce421d}
+html,body{margin:0;height:100%;background:#0e0a08;color:var(--cream);font:600 14px/1.4 M,system-ui,sans-serif;overflow:hidden}
+body{display:grid;grid-template:100% / 100%;place-items:center}
+#stage{position:relative;width:min(100%,177.77778dvh);height:min(100dvh,80vw);min-height:0;min-width:0}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+header,footer{position:absolute;left:0;width:100%;padding:clamp(16px,3.2vw,52px);transition:opacity .25s}
+header{z-index:1;top:0;display:flex;align-items:center;gap:16px;background:linear-gradient(#150b05a6,transparent);text-shadow:0 1px 6px #17090799;pointer-events:none}
+h1{font:700 clamp(36px,4vw,62px)/1 Telugu,sans-serif;margin:0;padding-top:.2em}
+header div{border-left:1px solid #fff6;padding-left:16px;font-size:11px;text-transform:uppercase;letter-spacing:.17em}
+header strong{display:block;letter-spacing:.045em;font:700 22px/1.2 B,sans-serif}
+button,select{font:inherit;cursor:pointer;border:0;color:inherit;background:transparent;min-height:42px;padding:0 12px;border-radius:6px;white-space:nowrap}
+button:hover,select:hover{background:#fff2}
+button[aria-pressed=true]{background:var(--cream);color:#1c130c}
+:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+#big{position:absolute;left:50%;bottom:max(17%,114px);transform:translateX(-50%);background:var(--ember);color:#fff;font:700 23px/1 B,sans-serif;letter-spacing:.025em;text-transform:uppercase;padding:16px 28px;box-shadow:0 4px 20px #2c0b0044}
+#big:hover,#play:hover{background:#e04c25}
+#big:before{content:"";display:inline-block;margin-right:12px;border:8px solid transparent;border-right:0;border-left:13px solid currentColor}
+footer{bottom:0;padding-top:52px;padding-bottom:max(15px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#100806e8);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#scrub{flex:1 1 100%;margin:0;accent-color:#f56538;height:24px;cursor:pointer}
+#play{min-width:105px;background:var(--ember);color:white}
+#time{font-size:13px;font-variant-numeric:tabular-nums;margin:0 auto 0 9px}
+#time:after{content:" / 0:48";color:#ffebd7ad}
+#chapter{max-width:190px;color:var(--gold);padding:0 6px;background-color:#140e09bb}
+option{color:var(--cream);background:#1c1410}
+#hint{position:absolute;left:50%;transform:translateX(-50%);top:15px;margin:0;padding:7px 12px;border-radius:4px;background:#0d0906b3;text-align:center;pointer-events:none}
+body:not(.opening) header{opacity:0}
+@media(hover:hover){.playing.idle footer:not(:focus-within):not(:hover){opacity:0;pointer-events:none}}
+@media(hover:none) and (min-aspect-ratio:5/4){.playing.idle footer:not(:focus-within){opacity:0;pointer-events:none}}
+@media(max-height:600px),(max-width:800px){
+ header,footer{padding:10px 14px}button,select{min-height:36px;font-size:12px;padding:0 7px}
+ #big{font-size:19px;padding:10px 18px;bottom:90px}#play{min-width:76px}#time{font-size:12px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #big{bottom:50%;transform:translate(-50%,50%)}header{padding-top:6px}h1{font-size:30px}
+ #time:after{display:none}
+}
+@media(max-aspect-ratio:5/4){
+ body{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2dvh,26px);background:radial-gradient(ellipse at 40% 20%,#2f1c11,transparent 66%),#0e0a08}
+ #stage{width:min(100%,calc((100dvh - 225px) * 1.777778));height:min(80vw,calc(100dvh - 225px));flex:none}
+ header,footer{position:static;background:none;padding:0 clamp(14px,4vw,42px);width:100%;opacity:1!important;pointer-events:auto!important}
+ header{gap:13px}h1{font-size:clamp(38px,6.5dvh,62px);color:var(--gold)}
+ header div{padding-left:12px;font-size:10px}header strong{font-size:21px}
+ #big{display:none}
+ #play{min-width:88px;font-size:15px;min-height:44px}
+ #time{margin-left:4px;font-size:12px}
+ #chapter{max-width:43%;font-size:12px}
+ #free,#mute,#full{flex:1;background-color:#ffead40c;min-height:42px}
+ #free[aria-pressed=true]{background-color:var(--cream)}
+ #hint{width:90%;font-size:12px}
+ footer:before{content:"";width:100%;order:1}
+ #free,#mute,#full{order:2}
+}
+@media(max-width:370px){#time:after{display:none}#play{min-width:74px;font-size:13px}}
+@media(max-height:540px) and (max-aspect-ratio:5/4){
+ header{display:none}#stage{width:min(100%,calc((100dvh - 160px) * 1.777778));height:calc(100dvh - 160px)}
+}
+</style></head>
+<body class="opening">
+<header><h1 lang="te">బరి</h1><div><strong>Bari &nbsp;·&nbsp; Bhimavaram</strong>Sankranti &nbsp;/&nbsp; Godavari</div></header>
+<div id="stage">
+<canvas id="gl" aria-label="Two roosters in a village ring"></canvas>
+<p id="hint" hidden>Drag to orbit, scroll to zoom</p>
+</div>
+<button id="big">Watch the fight</button>
+<footer>
+<input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Position">
+<button id="play">Play</button><span id="time">0:00</span>
+<select id="chapter" aria-label="Jump to a scene">
+<option value="0">Walk-in</option>
+<option value="4.62">Circling</option>
+<option value="12.4">Footage study</option>
+<option value="16.04">Reset</option>
+<option value="18.52">Midair clash</option>
+<option value="21.73">Vault</option>
+<option value="23.56">Neck lock</option>
+<option value="27.33">At the line</option>
+<option value="33.38">Counter</option>
+<option value="36.35">Ring-out</option>
+<option value="41.85">Victory</option>
+</select>
+<button id="free" aria-pressed="false">Free camera</button>
+<button id="mute">Sound on</button><button id="full">Full screen</button>
+</footer>
+<audio id="au" preload="auto" src="@audio"></audio>
+<script>window.ART=@art</script><script>@bundle</script><!-- @licenses --></body></html>

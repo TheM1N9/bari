@@ -1,4 +1,16 @@
-# బరి · BARI — 3D movement study
+# బరి · BARI
+
+A 3D movement study for a game set near Bhimavaram during Sankranti. [Read the Godavari research and visual references](research/Godavari.md).
+
+## The full bout
+
+[Open the 3D replay offline](https://github.com/TheM1N9/bari/releases/download/v0.4.0/BARI-fight.html) · [Download the film](https://github.com/TheM1N9/bari/releases/download/v0.4.0/BARI-fight-share.mp4) · [Full-quality 1080p60](https://github.com/TheM1N9/bari/releases/download/v0.4.0/BARI-fight.mp4) · [Eight frames](https://github.com/TheM1N9/bari/releases/download/v0.4.0/BARI-frames.html) · [Source and credits](bout/README.md)
+
+![The pale bird rises above the lime line in the Godavari ring](bout/poster.jpg)
+
+The 48-second film follows two birds from the walk-in to a ring-out. Download the HTML and open it in a WebGL 2 browser. Select **Footage study** to jump to the Bhimavaram exchange at 12.40 seconds. Drag to orbit and switch **Free camera** off to return to the edited shots.
+
+The first exchange uses hand-read poses from 12.40 to 16.04 seconds. The rest of the bout, including its outcome, is choreographed. You can control playback and the camera. The birds follow a fixed sequence.
 
 ## Bhimavaram footage study
 

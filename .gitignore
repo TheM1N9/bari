@@ -13,3 +13,8 @@ __pycache__/
 # Distribute the archives as GitHub release downloads
 /BARI-studio.zip
 /BARI-v1.zip
+# The 1080p master exceeds GitHub's Git object limit. Attach it to the release.
+/bout/BARI-fight.mp4
+/bout/BARI-fight-silent.mp4
+/bout/audio/fight.wav
+/bout/BARI-frames.html

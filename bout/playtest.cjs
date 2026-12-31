@@ -1,0 +1,28 @@
+const {chromium}=require('./node_modules/playwright-core'),assert=require('assert');(async()=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:1600,height:900},offline:true}),err=[]
+p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text().slice(0,300)));await p.goto('file://'+__dirname+'/BARI-fight.html');await p.waitForTimeout(2600);await p.screenshot({path:'/tmp/p_start.jpg',type:'jpeg',quality:90})
+await p.click('#big');const r=await p.evaluate(()=>new Promise(res=>{const t0=performance.now();let n=0,l=t0,w=0,drift=0,over=0;const f=t=>{n++;const d=t-l;w=Math.max(w,d);if(d>25)over++;l=t;const a=document.getElementById('au');if(!a.paused)drift=Math.max(drift,Math.abs(a.currentTime-window.player.f));if(window.player.play||n<9)requestAnimationFrame(f);else res({seconds:(performance.now()-t0)/1000,fps:n/((performance.now()-t0)/1000),worst:w,slowFrames:over,maxAudioDrift:drift,ratio:window.player.ratio})};requestAnimationFrame(f)}));console.log(r);assert(Math.abs(r.seconds-47.7)<1)
+assert.equal(await p.textContent('#play'),'Watch again');await p.evaluate(()=>window.player.go(20));await p.click('#free');await p.mouse.move(800,300);await p.mouse.down();await p.mouse.move(980,260,{steps:6});await p.mouse.up();await p.waitForTimeout(200);await p.screenshot({path:'/tmp/p_free.jpg',type:'jpeg',quality:90});assert(!(await p.evaluate(()=>window.player.play)))
+await p.keyboard.press('Space');await p.waitForTimeout(500);assert(await p.evaluate(()=>window.player.play));await p.keyboard.press('Space');await p.click('#mute');assert.equal(await p.textContent('#mute'),'Sound off')
+await p.evaluate(()=>{window.player.setFree(false);window.player.go(38)});
+for(const [width,height] of [[390,844],[320,568],[768,1024],[844,390],[1280,720],[412,915],[600,480],[1366,920],[375,667]]){
+ await p.setViewportSize({width,height})
+ await p.waitForTimeout(180)
+ const frame=await p.locator('#gl').boundingBox()
+ assert(frame.x>=0 && frame.y>=0 && frame.x+frame.width<=width+.01 && frame.y+frame.height<=height+.01)
+ assert(frame.width/frame.height<=16/9+.002)
+ const controls=await p.locator('footer').boundingBox()
+ assert(controls.y>=0 && controls.y+controls.height<=height+.01)
+ if(width<height)assert(controls.y>=frame.y+frame.height)
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ if(width===390)await p.screenshot({path:'/tmp/p_mobile.jpg',type:'jpeg',quality:90})
+}
+await p.selectOption('#chapter','12.4')
+assert.equal(await p.evaluate(()=>player.f),12.4)
+await p.keyboard.press('ArrowRight')
+assert(Math.abs(await p.evaluate(()=>player.f)-12.4-1/60)<1e-6)
+await p.keyboard.press('Shift+ArrowLeft')
+assert(Math.abs(await p.evaluate(()=>player.f)-11.4-1/60)<1e-6)
+assert.deepEqual(err,[])
+console.log('player checks passed')
+await b.close()
+})().catch(e=>{console.error(e);process.exit(1)})
