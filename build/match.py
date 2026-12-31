@@ -1,0 +1,35 @@
+p='model.js'
+s=open(p).read().replace('-.596','-.537').replace('.596*s','.537*s').replace('.274','.325').replace('.279','.330').replace('.074*crouch','.089*crouch').replace('(.079-b.rise)','(.094-b.rise)')
+s=s.replace('-.044*(1-fold)','-.044*(1-fold)').replace('side*.077','side*.119').replace('side*(.077-.02*fold)','side*(.119-.062*fold)').replace('extend*side*.020','extend*side*.062')
+s=s.replace('lead?.10:.405','lead?.405:.10').replace('lead?.40:.10','lead?.10:.40')
+s=s.replace('b.x-=s*.132*delta','b.x-=s*.090*delta').replace('s*.132*smooth','s*.09*smooth').replace('back?-.132','back?-.09')
+s=s.replace('1.1*push','1.01*push').replace('.044*push*push','.0404*push*push').replace('-.044*(1-fold)','-.0404*(1-fold)')
+s=s.replace('-.16*crouch','-.08*crouch')
+open(p,'w').write(s)
+p='plumage.js'
+s=open(p).read().replace('neck=group(body,.092,.039)','neck=group(body,.114,.037)').replace('neck.rotation.z=angle-body.rotation.z','neck.rotation.z=angle-body.rotation.z;neck.scale.x=1.14-lift*.14;head.scale.x=1/neck.scale.x')
+s=s.replace('let angle=.26+.15*i-.21*duck','let angle=.10+.108*i-.16*duck').replace('pull=1-smooth(.49,.84,gap)','pull=1-smooth(.48,.815,gap)')
+s=s.replace('V(.049,-.031','V(.025,-.029').replace('max(.00016,.158**2','max(.00016,.171**2')
+s=s.replace('tail.scale.y=.82+.1*lift','tail.scale.set(.81,.90+.1*lift,1)').replace('-.85*b.tilt+.036*sin(8*t+i)-.061-.11*lift','-.67*b.tilt+.036*sin(8*t+i)+.015-.17*lift')
+s=s.replace('-.02*t*t','-.02*t*t').replace('V(-.06-w-t*l,.074-.054*q+dy+.026*sin(t*P)-(.071+.045*q)*t*t','V(-.06-w-t*l,.070-.061*q+dy+.019*sin(t*P)-(.100+.055*q)*t*t')
+s=s.replace('body.rotation.z=b.tilt+.07','body.rotation.z=b.tilt+.12')
+s=s.replace('age=b.age','age=b.age')
+s=s.replace('let leg=i?0xcaa266:0xe9a654','let leg=i?0xdbb778:0xdeaa65')
+s=s.replace('thigh.oval(under,0,.059,0,.043,.09,.036)','thigh.oval(under,0,.05,0,.048,.096,.043)').replace('thigh.oval(under,0,.102,0,.028,.06,.025)','thigh.oval(under,0,.102,0,.031,.06,.026)')
+s=s.replace('k<38;k++','k<65;k++').replace('2*k/38','2*k/65').replace('thigh.feather(under,t=>V((.04-.024*t)*sin(a),.012+.127*t,(.035-.02*t)*cos(a))','thigh.feather(i?0x272633:k%3?0x461f16:0x70311c,t=>V((.052-.035*t)*sin(a),.012+.14*t,(.046-.028*t)*cos(a))')
+s=s.replace('s*.073),fan','s*.082),fan').replace('.062,.024,s*.082','.077,.039,s*.082').replace('shoulder.rotation.z=.05+lift','shoulder.rotation.z=.24+lift')
+s=s.replace('primary.bake();wings','''for(let j=0;j<3;j++)for(let k=0;k<22;k++){
+   const q=(k+rand()*.38)/22,a=.04+q*1.53,l=(.31-.064*j)*(.66+.38*sin(q*2.3))+.016*rand()
+   for(let sign of [1,-1])primary.feather(j===2?back:k%2?base:i?0x344159:0x803920,t=>V(-l*t*cos(a)-.044*t*t,-.016-.025*t+sign*(.013+.011*j+.023*sin(t*P)),s*(l*t*sin(a)+.013)),V(s*sin(a),0,cos(a)),.021,.42)
+  }
+  primary.bake();wings''')
+s=s.replace('fan.scale.set(.66+.34*lift,1,.055+lift*.945)','fan.scale.set(.60+.4*lift,.52+.48*lift,.05+lift*.95)')
+open(p,'w').write(s)
+p='lab.js'
+s=open(p).read().replace('az=.095,elv=-.013','az=.021,elv=.047').replace('pano.offset.x=.34','pano.offset.x=.49').replace('pano.repeat.x=-4','pano.repeat.x=-3.72').replace('vMapUv,1.95','vMapUv,1.07').replace('5.3,5.3,3.72','4.15,4.15,3.45').replace('0,1.53,0','0,1.42,0')
+s=s.replace('h=.24+(.29','h=.248+(.337').replace('1.69+1.16*up, (b.x-a.x+1.15)/(.477*camera.aspect),2.94/camera.aspect','2.04+.85*up+1.38*sin(elv), (b.x-a.x+1.02)/(.477*camera.aspect),2.84/camera.aspect').replace('distance,4.65','distance,3.82')
+s=s.replace('0xa09c98','0xb0abb3').replace('0xffdaaa,3.15','0xffdda6,4.12').replace('0xfff8ed,0xffd3b6,1.26','0xe9f1ff,0xffd4b9,1.12').replace('0xffe3ac,2.0','0xffd49e,2.85').replace('0xc3dbff,1.77','0xdce7ff,1.55').replace('m.y-.24','m.y-.30')
+s=s.replace('diffuseColor.rgb*=.68+.51*smoothstep(.23,.49,clouds);','''diffuseColor.rgb*=.48+.65*smoothstep(.26,.5,clouds);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.28,.6,.12))),.24);''')
+s=s.replace('simulate();idx=0','simulate();idx=151')
+open(p,'w').write(s)

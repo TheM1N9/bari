@@ -1,0 +1,17 @@
+# బరి · BARI — 3D movement study
+
+[Download the standalone viewer](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI.html) · [Watch the replay](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI-replay.mp4) · [Download the Blender scene](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI.blend) · [Project bundles](https://github.com/TheM1N9/bari/releases/tag/v0.2.0)
+
+![Dega and Kaki Nemali in the Blender scene](renders/shot-42.jpg)
+
+Open BARI.html locally in a WebGL 2 browser. The file contains the models, textures, concept gallery, Cycles stills and research guide. Only external source links need a connection. Drag to orbit, select Impact to see the first impulse and use Reset to start at the approach. Playback opens at half speed.
+
+BARI-replay.mp4 is a silent half-speed WebGL capture of the default simulation from the start, 192 frames at 30 fps. BARI.blend contains the same 3.2-second exchange at 60 fps plus its final pose, with animation baked onto transform hierarchies. The scene was built in Blender 5.3.1. The 3 textures are packed. Frames 42 and 80 are rendered in renders/. Lighting and shaders differ between engines. The background spectators are a still panoramic image, with a separate ground mesh and debris. Concept images and environment textures were AI-generated.
+
+This is an authored motion study. The default exchange is original and is not a motion capture or an exact match to observed footage. The birds have separate masses, drag and a simplified wing force. The controller supplies the approach, launch, neck and wing poses, foot targets and recovery. A sphere and vertical capsule per bird approximate contact. A brief toe constraint synchronizes the pose with the contact event. The landing model uses a damped spring and friction. These values are not measurements of live roosters. No betting, blades or injuries are depicted.
+
+## Rebuild
+
+From build/ with Node.js installed, use npm ci, then node make.cjs. The HTML build reads the five art JPEGs, two texture JPEGs, and two existing render JPEGs. The companion notes regenerate into research/. Run node verify.mjs and node posecheck.mjs for the simulation and geometry checks. Node scripts test.cjs and capture.cjs use a local Chrome installation. The capture script targets Apple Metal. Encode the resulting image sequence with FFmpeg at 30 fps for half speed.
+
+To regenerate the Blender scene run node export.mjs and then blender -b --factory-startup --python scene.py from build/. This overwrites the scene and the PNG renders. The script targets Apple Metal. Set scene.cycles.device to CPU on other machines. Update the two JPEG versions of the rendered frames before rebuilding the viewer. Font and Three.js licenses are in the HTML source.

@@ -1,0 +1,15 @@
+# Local credentials, settings and dependencies
+.env
+.env.*
+.DS_Store
+node_modules/
+__pycache__/
+*.blend[0-9]*
+# Regenerated intermediates and local editing snapshots
+/build/data/
+/build/replay/
+*.back
+*.beforeTex
+# Distribute the archives as GitHub release downloads
+/BARI-studio.zip
+/BARI-v1.zip

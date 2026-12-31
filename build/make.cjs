@@ -1,0 +1,11 @@
+const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8'),url=(t,path)=>'data:'+t+';base64,'+fs.readFileSync(path).toString('base64')
+const bundle=require('esbuild').buildSync({entryPoints:['lab.js'],bundle:true,minify:true,write:false}).outputFiles[0].text
+const fonts=['@fontsource-variable/manrope','@fontsource/barlow-condensed','@fontsource/noto-sans-telugu'].map(x=>'node_modules/'+x)
+let html=read('view.html')
+fonts.forEach((dir,i)=>html=html.replace('@font'+(i+1),url('font/woff2',dir+'/files/'+['manrope-latin-wght-normal.woff2','barlow-condensed-latin-700-normal.woff2','noto-sans-telugu-telugu-700-normal.woff2'][i])))
+let art=Object.fromEntries(['lane','delta','ref','play','flight','crowd','soil'].map(k=>[k,url('image/jpeg','../art/'+k+'.jpg')]))
+for(const frame of [42,80])art[frame]=url('image/jpeg','../renders/shot-'+frame+'.jpg')
+for(let [k,v] of Object.entries({art:JSON.stringify(art),notes:read('notes.json'),sources:read('sources.json'),bundle,licenses:[...fonts,'node_modules/three'].map(p=>read(p+'/LICENSE')).join('\n').replace(/-->/g,'-- >')}))html=html.replace('@'+k,()=>v)
+fs.writeFileSync('../BARI.html',html)
+let refs=JSON.parse(read('sources.json'))
+fs.writeFileSync('../research/Godavari.md','# BARI · Sankranti and Kodi Pandalu\n\nDesk research for a fictional game near Bhimavaram. Some sources describe animal injuries.\n\n'+JSON.parse(read('notes.json')).map(([n,t,l,f,d,s])=>'## '+n+' '+t+' · '+l+'\n\n'+f+'\n\n**Design proposal**  '+d+'\n\n'+s.map(i=>'- ['+refs[i-1][0]+']('+refs[i-1][1]+')').join('\n')).join('\n\n'))
