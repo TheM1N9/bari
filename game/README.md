@@ -1,6 +1,6 @@
 # బరి · BARI
 
-[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.0/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
+[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.1/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
 
 Choose **Two players** to share a computer, **Play the computer** to face Easy, Normal or Hard, or **Watch a fight** to let two computer players compete. There is no network multiplayer. Touch controls are available in solo mode.
 
@@ -22,7 +22,7 @@ With one controller in a two-player game, the keyboard controls player one and t
 
 - Hold guard and peck at close range to lock necks. Tap attacks to win the push and throw.
 - Hold guard and kick for an air flurry. Hold guard and leap to fly over the opponent.
-- Kick while closing from more than 0.78 m away to charge. Beyond 1 m, a kick always triggers a charge.
+- Kick while closing from more than 0.95 m away to charge. Beyond 1.05 m, a kick always triggers a charge.
 - Leap while moving away to hop back. Leap while circling to side-step. Guard while moving in to duck under.
 - Tap attacks to get up during the eight-second count. A third knockdown ends the round.
 
@@ -47,11 +47,18 @@ node build.cjs
 node check.mjs 100 normal normal
 node rulestest.mjs
 node reach.mjs
+node overlap.mjs 12 normal assert
 node rigcheck.mjs 1000 1
 node playtest.cjs
 node padtest.cjs
 ```
 
 The game already includes the audio. To rebuild it, run `node sounds.mjs` from this directory and then rerun `node build.cjs`. The original clips are in [the public bout sources](../bout/audio/raw/). The HTML also includes font and Three.js licenses.
+
+## Contact checks
+
+The [collision solver](src/body.js) uses tapered capsules along the trunk, neck, head and beak. It resolves contact at the affected body parts. Raised feet adjust to the surface, wings fold and neck feathers flatten under pressure. Interrupted jumps bring the feet down with the hips. The two birds alternate who acts first on each simulation tick.
+
+[The overlap test](overlap.mjs) samples every fourth fight tick across 12 seeded Normal matches. It checks selected mesh vertices against the opponent’s trunk, neck and skull approximations. Poses more than 1.05 m apart count as clear. The test flags penetration deeper than 4 mm and fails if the flagged share exceeds 1% or estimated depth exceeds 3.5 cm. It cannot detect every intersection. Brief clipping during impacts and loose tail feathers brushing through the opponent are still possible.
 
 The match audit checks scores, stamina, balance, cooldowns, combo length and contact gaps. The rig check samples a seeded match at the specified stride. Passing one seed does not cover every possible pose. The browser tests cover keyboard play, simulated controllers and emulated phone layouts. Physical phone and gamepad testing is still outstanding.

@@ -2,7 +2,7 @@
 
 A local 3D fighting game set near Bhimavaram during Sankranti.
 
-**[Download BARI for offline play](https://github.com/TheM1N9/bari/releases/download/v0.5.0/BARI-game.html)** · [Controls and rules](game/README.md) · [Release](https://github.com/TheM1N9/bari/releases/tag/v0.5.0)
+**[Download BARI for offline play](https://github.com/TheM1N9/bari/releases/download/v0.5.1/BARI-game.html)** · [Controls and rules](game/README.md) · [Release](https://github.com/TheM1N9/bari/releases/tag/v0.5.1)
 
 Open the downloaded HTML in a WebGL 2 browser. Play against the computer on Easy, Normal or Hard, share a keyboard or gamepads with a second player, or watch two computer opponents fight. Win two rounds to take the match.
 

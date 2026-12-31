@@ -6,9 +6,9 @@ await p.goto('file://'+__dirname+'/BARI-game.html');await p.waitForTimeout(3500)
 const st=()=>p.evaluate(()=>{const m=bari.match,w=m.w;return{phase:m.phase,round:m.round,score:m.score,d:w.b[0].dist(),s:w.b.map(b=>b.state),bal:w.ref.s.map(s=>Math.round(s.bal)),sta:w.ref.s.map(s=>Math.round(s.sta)),x:w.b.map(b=>+b.x.toFixed(2)),air:w.b.map(b=>b.air)}}),until=async(f,ms=9000)=>{const t=Date.now();while(Date.now()-t<ms){const s=await st();if(f(s))return s;await p.waitForTimeout(15)}throw Error('timeout '+f+JSON.stringify(await st()))}
 await p.click('#duel');await until(s=>s.phase==='fight');const s0=await st()
 // Player 1 walks in with D, player 2 walks in with the left arrow.
-await p.keyboard.down('KeyD');await p.keyboard.down('ArrowLeft');const s1=await until(s=>s.d<.78);await p.keyboard.up('KeyD');await p.keyboard.up('ArrowLeft');assert(s1.x[0]>s0.x[0]&&s1.x[1]<s0.x[1]);await p.screenshot({path:O+'/g_near.jpg',type:'jpeg',quality:90})
+await p.keyboard.down('KeyD');await p.keyboard.down('ArrowLeft');const s1=await until(s=>s.d<.86);await p.keyboard.up('KeyD');await p.keyboard.up('ArrowLeft');assert(s1.x[0]>s0.x[0]&&s1.x[1]<s0.x[1]);await p.screenshot({path:O+'/g_near.jpg',type:'jpeg',quality:90})
 const tap=async(k,i)=>{const a=await st();await p.keyboard.press(k);await p.waitForTimeout(260);const c=await st();return[a,c]}
-let[a,c]=await tap('KeyH');assert(c.bal[1]<a.bal[1],'P1 kick landed');await p.screenshot({path:O+'/g_kick.jpg',type:'jpeg',quality:90});await p.waitForTimeout(500);await p.keyboard.down('ArrowLeft');await until(s=>s.d<.8);await p.keyboard.up('ArrowLeft');[a,c]=await tap('KeyL');assert(c.bal[0]<a.bal[0],'P2 kick landed '+JSON.stringify([a,c]))
+let[a,c]=await tap('KeyH');assert(c.bal[1]<a.bal[1],'P1 kick landed');await p.screenshot({path:O+'/g_kick.jpg',type:'jpeg',quality:90});await p.waitForTimeout(500);await p.keyboard.down('ArrowLeft');await until(s=>s.d<.86);await p.keyboard.up('ArrowLeft');[a,c]=await tap('KeyL');assert(c.bal[0]<a.bal[0],'P2 kick landed '+JSON.stringify([a,c]))
 await p.waitForTimeout(700);await p.keyboard.down('KeyQ');const g=await until(s=>s.s[0]==='brace',1500);await p.keyboard.up('KeyQ')
 await p.waitForTimeout(400);await p.keyboard.press('KeyI');await until(s=>s.air[1],1500);await p.waitForTimeout(200);await p.screenshot({path:O+'/g_leap.jpg',type:'jpeg',quality:90})
 // pause

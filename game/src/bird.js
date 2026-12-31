@@ -270,7 +270,7 @@ export function bird(scene,i){
   })
   head.position.copy(s.head);head.scale.setScalar(1.08);basis(head.quaternion,look,Y);head.rotateX(.05*sin(t*3.1+i*2)+(s.tilt||0));jaw.rotation.z=-.03-.08*s.spread-.46*(s.beak||0);const bl=(t*.37+i*.41+.13*sin(t*.9))%1;lids.forEach(l=>l.visible=bl<.030)
   // Wings beat at the measured elevations; both sides share one reading.
-  for(const w of wings){const wk=clamp((s.ws||0)*w.s),o=max(s.spread,wk),e=max(s.elev*s.spread*(1-wk)+(s.we||0)*wk,(w.s*s.roll-Math.asin(clamp((s.p.y-.05)/.46)))*min(1,o*2.5));w.m.morphTargetInfluences[0]=o;w.g.rotation.set(-w.s*e,0,-.16*o*sin(e),'XYZ');w.g.position.z=w.s*(.060+.006*o)}
+  for(const w of wings){const wk=clamp((s.ws||0)*w.s),o=min(max(s.spread,wk),(w.s>0?s.roomR:s.roomL)??1),e=max(s.elev*s.spread*(1-wk)+(s.we||0)*wk,(w.s*s.roll-Math.asin(clamp((s.p.y-.05)/.46)))*min(1,o*2.5));w.m.morphTargetInfluences[0]=o;w.g.rotation.set(-w.s*e,0,-.16*o*sin(e),'XYZ');w.g.position.z=w.s*(.060+.006*o)}
   legs.forEach((l,j)=>{
    const f=s.feet[j],pelvis=V(-.012,-.030,l.s*.046).applyQuaternion(s.q).add(s.p)
    const ank=f.p.clone().add(V(0,.003,0)),R=TIB+TAR
@@ -295,11 +295,12 @@ export function bird(scene,i){
    l.tib.position.copy(hip);const ty=hock.clone().sub(hip);l.tib.scale.set(1,ty.length()/TIB,1);l.tib.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(ty.clone().normalize().cross(z).normalize(),ty.clone().normalize(),z.clone().normalize()))
    l.tar.position.copy(end);const u=hock.clone().sub(end);l.tar.scale.set(1,u.length()/TAR,1);u.normalize();const fx=u.clone().cross(z).normalize();if(fx.dot(flat)<0)fx.negate();l.tar.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(fx,u,fx.clone().cross(u)))
    l.foot.position.copy(end).add(V(0,-.008*(1-f.air),0))
-   const ff=flat.clone().applyAxisAngle(Y,-l.s*.12),qa=basis(new T.Quaternion(),ff,Y),qb=basis(new T.Quaternion(),fx.clone().addScaledVector(u,-.35),u)
+   const ff=flat.clone().applyAxisAngle(Y,-l.s*.12),qa=basis(new T.Quaternion(),ff,Y),qb=f.td?basis(new T.Quaternion(),f.td,f.un):basis(new T.Quaternion(),fx.clone().addScaledVector(u,-.35),u)
    // Uncurl the toes before the shank reaches the ground.
    const curl=f.air*clamp((end.y-.018)/.1)
    l.foot.quaternion.copy(qa).slerp(qb,curl);l.m.morphTargetInfluences[0]=curl*.75
   })
  }
+ info.solids={body,head,necks:segs.map(({g},k)=>({o:g,r:mix(.040,.0195,pow(k/(SEG-1),.8))})),probe:{trunk:[body.children.find(c=>c.isMesh)],neck:segs.map(x=>x.g.children[0]),head:head.children.filter(c=>c.isMesh),foot:legs.map(l=>l.m),thigh:legs.map(l=>l.tib.children[0]),shank:legs.map(l=>l.tar.children[0])}}
  return info
 }

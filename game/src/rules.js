@@ -3,13 +3,13 @@
 export const BOUT={ring:2.02,best:3,wins:2,time:60,balance:100,stamina:100,balanceRegen:2.5,balanceWait:2,staminaRegen:10,staminaWait:.6,count:8,idle:10,warnings:3,riseBalance:50,riseSafe:.9,maxDowns:3,chain:4,chainGap:1,chainFall:.85,chainBreak:.8,counter:1.25,clash:.5,brace:.4}
 const m=(name,kind,o)=>({name,kind,...o})
 export const MOVES={
- peck:m('Peck','attack',{reach:0.98,windup:.09,active:.16,recovery:.16,cooldown:.42,cost:4,balance:5,push:0.03,does:'A quick beak jab at the neck.',answer:'Hop back or peck first'}),
- wing:m('Wing slap','attack',{reach:0.86,windup:.16,active:.20,recovery:.24,cooldown:.8,cost:6,balance:8,push:0.1,does:'Turns side-on and swings one wing.',answer:'Hop back'}),
- kick:m('Ground kick','attack',{reach:0.90,windup:.12,active:.18,recovery:.26,cooldown:.7,cost:8,balance:12,push:0.13,does:'One foot to the chest from a standing start.',answer:'Brace'}),
- leap:m('Leaping kick','attack',{reach:1.38,windup:.13,active:.20,recovery:.34,cooldown:1.1,cost:18,balance:30,push:0.3,does:'Springs up and drives both feet into the chest.',answer:'Side-step or duck under'}),
- flurry:m('Air flurry','attack',{reach:1.46,windup:.13,active:.42,recovery:.36,cooldown:4,cost:26,balance:10,push:0.05,hits:3,does:'Three alternating kicks in one jump. Balance loss is per kick.',answer:'Brace, or meet it in the air'}),
- charge:m('Shoulder charge','attack',{reach:1.86,windup:.15,active:.55,recovery:.34,cooldown:2.5,cost:16,balance:22,push:0.38,does:'Runs in low and rams with the chest.',answer:'Fly over or side-step'}),
- lock:m('Neck lock','hold',{reach:.62,range:[0,.62],windup:0,active:4,recovery:.2,cooldown:5,cost:5,drain:5,balance:0,push:0,does:'Chest to chest, necks crossed. Lasts at most 4 seconds.',answer:'Win the push'}),
+ peck:m('Peck','attack',{reach:1.02,windup:.09,active:.16,recovery:.16,cooldown:.42,cost:4,balance:5,push:0.03,does:'A quick beak jab at the neck.',answer:'Hop back or peck first'}),
+ wing:m('Wing slap','attack',{reach:.98,windup:.16,active:.20,recovery:.24,cooldown:.8,cost:6,balance:8,push:0.1,does:'Turns side-on and swings one wing.',answer:'Hop back'}),
+ kick:m('Ground kick','attack',{reach:.98,windup:.12,active:.18,recovery:.26,cooldown:.7,cost:8,balance:12,push:0.13,does:'One foot to the chest from a standing start.',answer:'Brace'}),
+ leap:m('Leaping kick','attack',{reach:1.34,windup:.13,active:.20,recovery:.34,cooldown:1.1,cost:18,balance:30,push:0.3,does:'Springs up and drives both feet into the chest.',answer:'Side-step or duck under'}),
+ flurry:m('Air flurry','attack',{reach:1.66,windup:.13,active:.42,recovery:.36,cooldown:4,cost:26,balance:10,push:0.05,hits:3,does:'Three alternating kicks in one jump. Balance loss is per kick.',answer:'Brace, or meet it in the air'}),
+ charge:m('Shoulder charge','attack',{movingFrom:.95,autoFrom:1.05,reach:1.98,windup:.15,active:.55,recovery:.34,cooldown:2.5,cost:16,balance:22,push:0.38,does:'Runs in low and rams with the chest.',answer:'Fly over or side-step'}),
+ lock:m('Neck lock','hold',{reach:.88,range:[0,.88],windup:0,active:4,recovery:.2,cooldown:5,cost:5,drain:5,balance:0,push:0,does:'Chest to chest, necks crossed. Lasts at most 4 seconds.',answer:'Win the push'}),
  throw:m('Throw','attack',{windup:.08,active:.22,recovery:.25,cooldown:2,cost:6,balance:20,push:0.24,needs:'lock',does:'Heaves the rival off. Only from a neck lock.',answer:'Win the push'}),
  brace:m('Brace','defence',{windup:.06,active:.9,recovery:.12,cooldown:1.2,cost:4,balance:0,push:0,does:'Plants the feet. Hits cost 60% less balance and push.',answer:'Wait it out. It ends after 0.9 s'}),
  dodge:m('Side-step','defence',{windup:0,active:.30,recovery:.12,cooldown:1,cost:6,balance:0,push:0,does:'Slips to the side of a straight attack.',answer:'Feint first'}),

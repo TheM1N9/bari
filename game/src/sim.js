@@ -1,6 +1,7 @@
 // Fighter simulation. Every action is a reusable generator that steers springs, feet and flight.
 import * as T from 'three'
 import {V,clamp} from './solve.js'
+import {solve,limbs} from './body.js'
 import {Referee} from './rules.js'
 export const HZ=120
 const DT=1/HZ
@@ -49,7 +50,9 @@ export class Fighter{
    if(f.ctl){f.p.lerp(f.ctl(f),1-exp(-(f.ck||40)*DT));f.p.y=max(TOE,f.p.y);f.air=clamp((f.p.y-TOE)/.05);f.sw=null;if(!this.air)continue}
    if(this.air){const g=this.footGoal?this.footGoal(f):this.tuck(f);const k=1-exp(-(this.footK||26)*DT);f.p.lerp(g,k)
     f.p.y=max(TOE,f.p.y);f.air=clamp((f.p.y-TOE)/.05);f.sw=null;continue}
-   if(f.sw){const s=f.sw;s.u+=DT/s.d;const u=clamp(s.u),g=this.home(f.s,.10+(1-u)*s.d*.6);s.to.lerp(g,.18);f.p.lerpVectors(s.from,s.to,u*u*(3-2*u));f.p.y=TOE+s.lift*sin(PI*pow(u,.8));f.air=clamp((f.p.y-TOE)/.05)
+   // A kick or aerial hit can hand an elevated foot back to the gait.
+   // Carry that height through the stride so the ankle descends with the hip.
+   if(f.sw){const s=f.sw;s.u+=DT/s.d;const u=clamp(s.u),g=this.home(f.s,.10+(1-u)*s.d*.6);s.to.lerp(g,.18);f.p.lerpVectors(s.from,s.to,u*u*(3-2*u));f.p.y+=s.lift*sin(PI*pow(u,.8));f.air=clamp((f.p.y-TOE)/.05)
     if(u>=1){f.p.y=TOE;f.air=0;f.sw=null;f.plantT=w.t;w.events.push({t:w.t,i:this.i,type:'step',x:f.p.x,y:0,z:f.p.z,power:clamp(sp*.6,.08,1)})}}
    else{f.air=0;const err=f.p.distanceTo(this.home(f.s,.03)),lim=.045+.03*min(1,sp);if(err>lim&&(!o.sw||err>.17||o.sw.u>.75)&&w.t-f.plantT>.04)f.sw={u:0,d:clamp(.23-.085*sp,.095,.23)/this.stepRate,from:f.p.clone(),to:this.home(f.s,.15),lift:.028+.03*min(1.4,sp)}}
   }
@@ -63,7 +66,7 @@ export class Fighter{
  }
  tuck(f){const q=this.q();const p=V(.045+.02*f.s,-.165,f.s*.045).applyQuaternion(q);return p.add(V(this.x,this.y,this.z))}
  snap(){
-  const s={t:this.w.t,p:V(this.x,this.y,this.z),yaw:this.yaw,pitch:this.A.pitch,roll:this.A.roll,head:this.headP.clone(),spread:this.A.spread,elev:this.A.elev,flare:this.A.flare,tail:clamp(this.tail-this.A.tailUp,-.9,.6),beak:this.A.beak,lookUp:this.A.lookUp,sac:this.sac,ws:this.A.ws,we:this.A.we,bal:this.w.ref.s[this.i].bal,sta:this.w.ref.s[this.i].sta,downFor:this.w.ref.s[this.i].down?this.w.t-this.w.ref.s[this.i].downAt:-1,tilt:this.A.tilt,look:this.look,feet:this.feet.map(f=>({p:f.p.clone(),air:f.air}))}
+  const s={t:this.w.t,p:V(this.x,this.y,this.z),yaw:this.yaw,pitch:this.A.pitch,roll:this.A.roll,head:this.headP.clone(),spread:this.A.spread,elev:this.A.elev,flare:this.A.flare*(1-(this.press||0)),tail:clamp(this.tail-this.A.tailUp,-.9,.6),beak:this.A.beak,lookUp:this.A.lookUp,sac:this.sac,ws:this.A.ws,we:this.A.we,roomR:this.room?.[0]??1,roomL:this.room?.[1]??1,bal:this.w.ref.s[this.i].bal,sta:this.w.ref.s[this.i].sta,downFor:this.w.ref.s[this.i].down?this.w.t-this.w.ref.s[this.i].downAt:-1,tilt:this.A.tilt,look:this.look,feet:this.feet.map(f=>({p:f.p.clone(),air:f.air,td:f.td?.clone(),un:f.un?.clone()}))}
   return this.over?this.over(s):s
  }
 }
@@ -89,13 +92,11 @@ export class World{
  constructor(places=[[-.75,0,0],[.75,0,PI]]){this.t=0;this.k=0;this.events=[];this.ref=new Referee(this);this.b=[];places.forEach((p,i)=>this.b.push(new Fighter(this,i,...p)));this.prev=this.now=this.b.map(b=>fin(b.snap()))}
  place(places){this.b=places.map((p,i)=>new Fighter(this,i,...p));this.prev=this.now=this.b.map(b=>fin(b.snap()))}
  step(){const[a,b]=this.b;a.tick();b.tick()
-  // Bodies cannot share space, nor can heads.
-  const dx=b.x-a.x,dz=b.z-a.z,d=hypot(dx,dz)||1e-6,vert=abs(a.y-b.y),need=(.33+.05*max(0,.8-abs(a.A.pitch+b.A.pitch)))*sqrt(max(0,1-(vert/.34)**2));if(d<need){const o=(need-d)*.5*.35;a.x-=dx/d*o;a.z-=dz/d*o;b.x+=dx/d*o;b.z+=dz/d*o}
-  const g=b.headP.clone().sub(a.headP),h=g.length()||1e-6;if(h<.108){g.multiplyScalar((.108-h)*.5/h);a.headP.sub(g);b.headP.add(g)}
+  solve(this);limbs(this,DT)
   this.ref.tick(DT);this.prev=this.now;this.now=this.b.map(b=>fin(b.snap()));this.k++;this.t=this.k*DT}
 }
 // A drawing pose between two simulation steps, so slow motion stays smooth.
-export function between(p,q,u){const l=(a,b)=>a.clone().lerp(b,u),s={...q,p:l(p.p,q.p),head:l(p.head,q.head),q:p.q.clone().slerp(q.q,u),feet:q.feet.map((f,j)=>({p:l(p.feet[j].p,f.p),air:mix(p.feet[j].air,f.air,u)}))};for(const k of['t','yaw','pitch','roll','spread','elev','flare','tail','beak','lookUp','tilt','ws','we'])s[k]=mix(p[k],q[k],u);return s}
+export function between(p,q,u){const l=(a,b)=>a.clone().lerp(b,u),s={...q,p:l(p.p,q.p),head:l(p.head,q.head),q:p.q.clone().slerp(q.q,u),feet:q.feet.map((f,j)=>({p:l(p.feet[j].p,f.p),air:mix(p.feet[j].air,f.air,u),td:f.td,un:f.un}))};for(const k of['t','yaw','pitch','roll','spread','elev','flare','tail','beak','lookUp','tilt','ws','we','roomR','roomL'])s[k]=mix(p[k],q[k],u);return s}
 // ---------- actions ----------
 export function*until(b,t,fn){while(b.w.t<t){fn?.();yield}}
 export function*wait(b,d,fn){const t=b.w.t;while(b.w.t-t<d){fn?.((b.w.t-t)/d,b.w.t-t);yield}}

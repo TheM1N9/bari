@@ -108,6 +108,7 @@ $('resume').onclick=()=>setPause(false);$('restart').onclick=()=>begin(mode);$('
 const mute=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'Sound off':'Sound on';snd.mute(m)};$('mute').onclick=mute
 for(const[b,d]of[['howB','how'],['rulesB','rules'],['howP','how'],['rulesP','rules']])$(b).onclick=()=>$(d).showModal();document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}})
 // Rules and moves are written from the same data the referee uses.
+$('chargeHint').textContent=`Move in beyond ${MOVES.charge.movingFrom} m to charge. Beyond ${MOVES.charge.autoFrom} m a kick always charges.`
 const BASIS={local:'West Godavari',report:'Telugu report',tamil:'Tamil Nadu influence',thai:'Thai influence',game:'Game rule'}
 $('ruleList').innerHTML=RULES.map(r=>`<li><h3>${r.name} <span class="tag ${r.basis}">${BASIS[r.basis]}</span></h3><p>${r.text}${r.note?' '+r.note:''}${r.src?' '+r.src.map(s=>`<a href="${SRC[s][1]}" target="_blank" rel="noopener">${SRC[s][0]}</a>`).join(', '):''}</p></li>`).join('')
 $('law').textContent='Reach is the longest tested starting distance against a stationary opponent. Contact uses simplified body shapes with up to 6 mm of tolerance. The values are estimates for this game.'

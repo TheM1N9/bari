@@ -22,7 +22,7 @@ export class Pilot{
   if(!open||b.air)return
   const d=b.dist(),g=i.guard,side=abs(i.my)>.5&&abs(i.my)>=abs(i.mx)
   if(this.want('jump')){if(g)return this.try('over',()=>M.fly(b),'jump');if(side)return this.try('dodge',()=>M.dodge(b,i.my>0?1:-1),'jump');if(i.mx<-.4)return this.try('back',()=>M.back(b),'jump');return this.try('leap',()=>M.leap(b),'jump')}
-  if(this.want('kick')){if(g)return this.try('flurry',()=>M.flurry(b),'kick');if(d>.78&&i.mx>.3||d>1)return this.try('charge',()=>M.charge(b),'kick');b.foot=-(b.foot||-1);return this.try('kick',()=>M.kick(b,b.foot),'kick')}
+  if(this.want('kick')){if(g)return this.try('flurry',()=>M.flurry(b),'kick');if((d>MOVES.charge.movingFrom&&i.mx>.3)||d>MOVES.charge.autoFrom)return this.try('charge',()=>M.charge(b),'kick');b.foot=-(b.foot||-1);return this.try('kick',()=>M.kick(b,b.foot),'kick')}
   if(this.want('peck')){if(g)return this.lock();return this.try('peck',()=>M.peck(b),'peck')}
   if(this.want('wing')){b.side=-(b.side||-1);return this.try('wing',()=>M.wing(b,b.side),'wing')}
   if(g&&b.idle&&w.t-(this.at.guard??-9)>.07&&w.t-(this.at.guard??-9)<.3){if(i.mx>.4&&d>.35)return this.try('under',()=>M.under(b,.5),'guard');return this.try('brace',()=>M.brace(b),'guard')}
@@ -31,8 +31,11 @@ export class Pilot{
   this.take('peck');w.ref.begin(b,'lock');w.ref.s[f.i].lock=w.t;const[p,r]=w.b;w.lock={t:w.t,h:atan2(-(r.z-p.z),r.x-p.x),r:b.dist()/2,c:[(p.x+r.x)/2,(p.z+r.z)/2]};b.push=f.push=0;b.do(M.lock(b));f.do(M.lock(f));w.events.push({t:w.t,i:b.i,type:'lock'});return true}
 }
 // Walking and circling, always facing the rival.
+export const FACE=.80
 export function*walk(b){let bob=b.i*2;b.acc=9;for(;;){const i=b.in||blank(),[a,c]=b.dir(),px=-c,pz=a,n=hypot(i.mx,i.my),k=n>1?1/n:1,tired=b.w.ref.s[b.i].sta<15?.72:1
- const vx=(a*i.mx*(i.mx>0?1.15:.92)+px*i.my*.95)*k*tired,vz=(c*i.mx*(i.mx>0?1.15:.92)+pz*i.my*.95)*k*tired,v=hypot(vx,vz)
+ let vx=(a*i.mx*(i.mx>0?1.15:.92)+px*i.my*.95)*k*tired,vz=(c*i.mx*(i.mx>0?1.15:.92)+pz*i.my*.95)*k*tired;let v=hypot(vx,vz)
+ // Face to face means beak to beak. Closer than that, ease apart.
+ const near=FACE-b.dist();if(near>-.10){let into=vx*a+vz*c,lim=near>0?-min(.75,near*4.5):-near*6;if(into>lim){vx-=a*(into-lim);vz-=c*(into-lim)}v=hypot(vx,vz)}
  if(v>.08){b.vmax=v;b.gx=b.x+vx*.6;b.gz=b.z+vz*.6;b.stepRate=1.15;b.still=false}else if(!b.still){b.still=true;b.vmax=.6;b.gx=b.x+b.vx*.08;b.gz=b.z+b.vz*.08}
  bob+=(4.4+2*v)/HZ;const s=sin(bob),close=sm(1.5,.9,b.dist());b.to({...ST.stalk,h:mix(.312,.300,close),hf:mix(.30,.345,close),hh:mix(.18,.105,close)+.032*s,pitch:mix(20,14,close)*D+.05*s,flare:mix(.35,.85,close),spread:0,elev:0});yield}}
 // ---------- computer opponent: same buttons, same referee, human-like delay ----------
@@ -54,8 +57,8 @@ export class Brain{
   else{const q=R(),go=R()<L.aim,edge=foeRad>1.3
    if(b.state==='recover'&&me.chain<BOUT.chain&&d<.8)press(q<.5?'kick':q<.75?'wing':'peck')
    else if(d>1.25){p.mx=1;p.my=(R()-.5)*.8}
-   else if(d>.80){if(!go){p.mx=q<.45?.8:0;p.my=q>.5?1:-1}else if(q<.30)press('jump');else if(q<.30+(edge?.35:.18)){p.mx=1;press('kick')}else if(q<.62&&me.sta>45)press('kick',true);else if(q<.72&&me.sta>40)press('jump',true);else p.mx=1}
-   else if(d>.50){if(!go){p.mx=(q-.5);p.my=q<.5?1:-1}else if(q<.34)press('peck');else if(q<.68)press('kick');else if(q<.82)press('wing');else if(q<.90)press('peck',true);else{p.mx=-1;press('jump')}}
+   else if(d>.92){if(!go){p.mx=q<.45?.8:0;p.my=q>.5?1:-1}else if(q<.30)press('jump');else if(q<.30+(edge?.35:.18)){p.mx=1;press('kick')}else if(q<.62&&me.sta>45)press('kick',true);else if(q<.72&&me.sta>40)press('jump',true);else p.mx=1}
+   else if(d>.60){if(!go){p.mx=(q-.5);p.my=q<.5?1:-1}else if(q<.34)press('peck');else if(q<.68)press('kick');else if(q<.82)press('wing');else if(q<.90)press('peck',true);else{p.mx=-1;press('jump')}}
    else{if(q<.42)press('wing');else if(q<.62)press('kick');else if(q<.76)press('peck',true);else{p.mx=-1;press(q<.88?'jump':'peck')}}}
   Object.assign(out,{mx:p.mx,my:p.my,guard:p.guard});return out
  }
@@ -73,11 +76,12 @@ export class Match{
  get champion(){return this.score[0]>=BOUT.wins?0:this.score[1]>=BOUT.wins?1:-1}
  step(){
   const w=this.w,ph=this.phase;if(w.events.length>600)w.events.splice(0,300)
-  w.b.forEach((b,i)=>{let inp=blank()
+  // Take turns going first, so neither side gains from being checked first.
+  const order=w.k%2?[1,0]:[0,1];order.forEach(i=>{const b=w.b[i];let inp=blank()
    if(ph==='intro'){inp.mx=b.dist()>MARK*1.55?.62:0} // walk to the marks
    else if(ph==='fight')inp=this.brains[i]?this.brains[i].read(b):this.inputs[i]
    this.pilots[i].feed(inp);if(ph==='fight')this.pilots[i].think();if(!this.brains[i])this.inputs[i].press={}})
-  for(const b of w.b){const before=b.state;if(b.act.next().done){b.clear();b.idle=true;b.act=walk(b)}if(b.state==='recover'&&before!=='recover')b.recT=w.t}
+  for(const i of order){const b=w.b[i],before=b.state;if(b.act.next().done){b.clear();b.idle=true;b.act=walk(b)}if(b.state==='recover'&&before!=='recover')b.recT=w.t}
   w.step()
   for(const e of w.ref.log.splice(0)){this.onlog?.(e);this.log?.push(e);if(e.type==='hit')w.b[e.by].lastHit=e.t}
   if(ph==='intro'&&this.age>2.7){w.ref.reset();w.ref.paused=false;this.set('fight')}
