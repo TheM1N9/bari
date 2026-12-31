@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {V,clamp} from './solve.js'
+import {lit} from './light.js'
 const {sin,cos,PI,sqrt,max,min,pow,abs}=Math
 let seed=9137
 export const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -38,14 +39,17 @@ feather.onBeforeCompile=s=>{
   material.specularColor=mix(vec3(.022),iris*.42+.026,vFx.y)*(.35+.65*smoothstep(.05,.7,ly));material.specularF90=mix(.18,.34,vFx.y);
   material.diffuseColor+=iris*vFx.y*.022*smoothstep(.1,.8,ly);`)
 }
-const horn=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.46,clearcoat:.25,clearcoatRoughness:.5,...o})
+lit(feather,{lite:true,sss:[.014,.70,['1.08','.90','.62']]})
+const horn=(c,o={})=>lit(new T.MeshPhysicalMaterial({color:c,roughness:.46,clearcoat:.25,clearcoatRoughness:.5,...o}),{lite:true,sss:[.007,.45,['1.1','.72','.38']]})
 const skinMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.62,clearcoat:.16,clearcoatRoughness:.5})
 skinMat.onBeforeCompile=s=>{
  s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;')
  s.fragmentShader=NOISE+'\nvarying vec3 vO;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n float pap=vn(vO.xy*620.)*.6+vn(vO.zy*540.+7.)*.4;float big=vn(vO.xy*150.+vO.z*90.);diffuseColor.rgb*=(.55+.60*pap)*(.72+.5*big);')
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 gp=vec3(dFdx(pap),dFdy(pap),0.);normal=normalize(normal-gp*.8);')
 }
-const dark=new T.MeshStandardMaterial({vertexColors:true,roughness:.95})
+// Blood close under thin skin: comb and wattles glow when the sun is behind them.
+lit(skinMat,{lite:true,sss:[.010,.95,['1.30','.40','.24']]})
+const dark=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.95}),{lite:true})
 const paint=(g,c,v=.12)=>{const C=hex(c),a=[];for(let i=0;i<g.attributes.position.count;i++){const f=1+jit(v);a.push(C.r*f,C.g*f,C.b*f)}g.setAttribute('color',new T.Float32BufferAttribute(a,3));return g}
 const mesh=(p,g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;p.add(o);return o}
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
@@ -177,7 +181,7 @@ function buildNeck(parent,P){
    if(fold)for(let k=0;k<SEG;k++){if(abs(JD[k]-d)<.05)continue;const J=joints[k].position,r=NR(JD[k]/len),a=px-J.x,b=py-J.y,c=pz-J.z,q=a*a+b*b+c*c;if(q<r*r&&q>1e-9){const k=r/sqrt(q);px=J.x+a*k;py=J.y+b*k;pz=J.z+c*k}}
    {const a=px-HX.x,b=py-HX.y,c=pz-HX.z,q=a*a+b*b+c*c;if(q<.00090&&q>1e-9){const k=.0300/sqrt(q);px=HX.x+a*k;py=HX.y+b*k;pz=HX.z+c*k}}
    out[0]=px;out[1]=max(.002,py);out[2]=pz;out[3]=ox;out[4]=oy;out[5]=oz;out[6]=bx;out[7]=by;out[8]=bz;out[9]=tx;out[10]=ty;out[11]=tz}
-  const pa=pos.array,na=nor.array,V9=D.length/9
+  const pa=pos.array,na=nor.array,V9=D.length/9;if(!g.attributes.before){g.setAttribute('before',new T.BufferAttribute(pa.slice(),3).setUsage(T.DynamicDrawUsage))}else{g.attributes.before.array.set(pa);g.attributes.before.needsUpdate=true}
   for(let i=0,o=0,w=0;i<V9;i++,o+=9,w+=3){const u=D[o],Lt=D[o+3]*st,fl=flare*D[o+5]*st,d=u*len*.965+.004-Lt*(1-.22*flare),h=D[o+4]+fl*(d<0?1-.45*min(1,-d/.07):1)+D[o+7];at(d,D[o+1],D[o+2],h,D[o+6],NR(d/len))
    pa[w]=out[0];pa[w+1]=out[1];pa[w+2]=out[2];const sl=flare*.55,sd=D[o+6]?Math.sign(D[o+6])*.24:0;let a=(out[3]+out[6]*sl+out[9]*sd),b=(out[4]+out[7]*sl+out[10]*sd),c=(out[5]+out[8]*sl+out[11]*sd);const l=(sign||1)/sqrt(a*a+b*b+c*c);na[w]=a*l;na[w+1]=b*l;na[w+2]=c*l}
   if(!sign){const ix=g.index.array,p=k=>V(pa[ix[k]*3],pa[ix[k]*3+1],pa[ix[k]*3+2]),a=p(12),f=p(13).sub(a).cross(p(14).sub(a)),w=ix[12]*3;sign=f.x*na[w]+f.y*na[w+1]+f.z*na[w+2]<0?-1:1;if(sign<0)for(let i=0;i<na.length;i++)na[i]*=-1}

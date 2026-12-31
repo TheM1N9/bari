@@ -1,6 +1,6 @@
 # బరి · BARI
 
-[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.2/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
+[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.3/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
 
 Choose **Two players** to share a computer, **Play the computer** to face Easy, Normal or Hard, or **Watch a fight** to let two computer players compete. There is no network multiplayer. Touch controls are available in solo mode.
 
@@ -32,7 +32,7 @@ The game takes place in a fictional Sankranti ring near Bhimavaram. [TV9 Telugu]
 
 The boundary rule draws on a [Tamil Nadu account](https://caleidoscope.in/art-culture/cock-fighting-in-tamilnadu). The inactivity rule draws on a [Thai account](https://www.siamfightmag.com/en/muay-thai-and-cockfighting/). The rules screen labels those influences separately. All scores, timing, limits and numerical thresholds are game design choices. No betting, blades or graphic injuries are depicted.
 
-The [rulebook](src/rules.js) drives the referee and the move table. The [simulation](src/sim.js) runs at 120 Hz. [Strikes](src/moves.js) use points on the attacking limb and simplified collision shapes on the opponent with 4–6 mm of tolerance. Visible feather tips are excluded. Jumps combine estimated gravity and lift with scripted steering. Free movement, contact and the player's inputs determine the outcome. The spectators remain a mirrored panorama.
+The [rulebook](src/rules.js) drives the referee and the move table. The [simulation](src/sim.js) runs at 120 Hz. [Strikes](src/moves.js) use points on the attacking limb and simplified collision shapes on the opponent with 4–6 mm of tolerance. Visible feather tips are excluded. Jumps combine estimated gravity and lift with scripted steering. Free movement, contact and the player's inputs determine the outcome.
 
 [Regional research](../research/Godavari.md) · [Footage study](../footage/EVIDENCE.md) · [Audio sources and credits](../bout/audio/raw/sources.json)
 
@@ -68,3 +68,31 @@ Neck feathers bend with the neck and spread across the shoulders. The rig limits
 [The self-contact test](selfcheck.mjs) samples both birds every 12th simulation tick in three seeded Normal versus Hard matches. It also samples every eighth tick during crowing, wing displays, shaking, knockdowns and lying down. It counts overlaps deeper than 6 mm against simplified body shapes. It skips feather roots and does not check loose feathers against each other. Tight bends can still push neck feathers about 1 cm into the neck. In one sampled midair dodge, thigh feathers crossed into the neck by 2.6 cm.
 
 The match audit checks scores, stamina, balance, cooldowns, combo length and contact gaps. The rig check samples a seeded match at the specified stride. Passing one seed does not cover every possible pose. The browser tests cover keyboard play, simulated controllers and emulated phone layouts. Physical phone and gamepad testing is still outstanding.
+
+## Crowd and lighting
+
+[The arena renderer](src/stage.js) and [lighting shaders](src/light.js) share one low sun. The game exposes seven effects through `bari.FX` for performance tests.
+
+| Effect | Where it is |
+|---|---|
+| Procedural noise | Soil clods and scuffs, wet edges, feather barbs, skin, haze and palm shade |
+| Roughness | Dust, packed earth, damp earth and water each reflect differently |
+| Ambient occlusion | Screen-space, 24 cm reach |
+| Soft shadows | Penumbra grows with distance from the caster |
+| Planar reflection | Half-size mirror pass, seen in the sprinkled patches |
+| Subsurface scattering | Comb, wattles, feather edges and shanks, using thickness from the shadow map |
+| Particles | Dust, feathers, motes and water drops |
+| Volumetric light | Ray march through the shadow map and palm gaps |
+| Motion blur | Per-part motion, 1/170 s shutter |
+
+The spectators face the ring in a single 360° panorama wrapped around a cylinder with a radius of 4.15 m. The crowd sways during play. Individual spectators cannot track the birds with their eyes. Some hands look indistinct up close. See the [art notes and prompts](art/panorama/notes.md) for how the two AI-generated panels join.
+
+To rebuild [the panorama](art/loop.jpg) from the game directory, run the following command with FFmpeg.
+
+```sh
+ffmpeg -i art/panorama/a2.png -i art/panorama/b2.png -filter_complex hstack -q:v 2 -pix_fmt yuvj420p art/loop.jpg
+```
+
+If frame times stay high, the renderer disables reflections, ambient occlusion, light shafts and motion blur in that order before reducing resolution. Touch devices with coarse pointers and no hover start with reflections and occlusion off.
+
+Run `node fxcheck.cjs /tmp` with Chrome and FFmpeg installed to capture a frozen frame with each switch disabled in turn. Check motion blur during live play since the paused scene has no motion.

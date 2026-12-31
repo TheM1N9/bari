@@ -1,4 +1,4 @@
-import {setup,resize,picture,place,emit,cam,cheer as crowdUp} from './stage.js'
+import {setup,resize,picture,place,emit,cam,cheer as crowdUp,FX} from './stage.js'
 import {Match,reseed,blank} from './game.js'
 import {between,HZ,sm,mix} from './sim.js'
 import {need,PUSH} from './moves.js'
@@ -82,18 +82,19 @@ function camera(s,dt){
   const portrait=asp<=1.1
   cam.setViewOffset(W,H,portrait?0:-Math.min(W*.17,210),portrait?H*.24:0,W,H)
  }else cam.clearViewOffset()
- cam.updateProjectionMatrix();cam.updateMatrixWorld();return{focus:mid.clone(),ap}
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();return{focus:mid.clone(),ap,cut}
 }
 // ---------- loop ----------
-let slowN=0
+// A machine that cannot keep up loses the costliest effects first, then resolution.
+let slowN=0;const SHED=['mirror','ao','shafts','blur']
 function loop(now){
  requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;const dt=min(.05,raw);if(!(dt>0))return
  if(dirtySize&&stage.clientWidth){dirtySize=false;resize(stage.clientWidth,stage.clientHeight,ratio)}if(document.hidden)return
  readInputs() // Keep Start responsive even while the simulation is paused.
  if(!paused){real+=dt;const ts=real<warp.until?warp.s:1;acc+=dt*ts*HZ;let n=0;while(acc>=1&&n++<14){match.step();acc--}if(acc>=1)acc=0;events();trim();hud(dt)
   slowSeen+=((ts<.3&&warp.s>.1?1:0)-slowSeen)*min(1,dt*20);const m=match,low=min(...m.w.ref.s.map(s=>s.bal))/100;snd.tick(dt,mode==='menu'?0:m.phase==='fight'?.25+.75*(1-low):0,slowSeen)
-  if(raw>.024)slowN++;else slowN=max(0,slowN-.5);if(slowN>45&&ratio>.55){ratio*=.82;slowN=0;dirtySize=true}}
- const w=match.w,u=clamp(acc),s=[0,1].map(i=>between(w.prev[i],w.now[i],u));place(s,w.t-(1-u)/HZ,real,paused?0:dt);picture(camera(s,paused?0:dt),{f:real,fade:1})
+  if(raw>.024)slowN++;else slowN=max(0,slowN-.5);if(slowN>45){slowN=0;if(SHED.length)FX[SHED.shift()]=0;else if(ratio>.55){ratio*=.82;dirtySize=true}}}
+ const w=match.w,u=clamp(acc),s=[0,1].map(i=>between(w.prev[i],w.now[i],u));place(s,w.t-(1-u)/HZ,real,paused?0:dt);picture(camera(s,paused?0:dt),{f:real,fade:1,dt:paused?0:dt})
 }
 // ---------- screens ----------
 const show=(id,v)=>{$(id).hidden=!v}
@@ -101,7 +102,8 @@ function setMode(m){mode=m;document.body.dataset.mode=m;show('menu',m==='menu');
 function setPause(v){if(mode==='menu'||match.phase==='done')return;paused=v;snd.pause(v);show('pause',v);
  if(v){held[0]={};held[1]={};touch.guard=false;touch.x=touch.y=0;$('stick').firstElementChild.style.transform='';for(const i of match.inputs)i.press={}}
  if(v)$('resume').focus();else document.activeElement?.blur()}
-const touchy=matchMedia('(hover:none) and (pointer:coarse)').matches,begin=m=>{snd.wake();setMode(m);newMatch(m==='solo'?[null,level]:m==='watch'?[level,level]:[null,null])}
+const touchy=matchMedia('(hover:none) and (pointer:coarse)').matches;if(touchy){FX.mirror=0;FX.ao=0;SHED.splice(0,2)}
+const begin=m=>{snd.wake();setMode(m);newMatch(m==='solo'?[null,level]:m==='watch'?[level,level]:[null,null])}
 $('duel').onclick=()=>begin('duel');$('solo').onclick=()=>begin('solo');$('watch').onclick=()=>begin('watch')
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll('[data-level]').forEach(q=>q.setAttribute('aria-pressed',q===b))})
 $('resume').onclick=()=>setPause(false);$('restart').onclick=()=>begin(mode);$('again').onclick=()=>begin(mode);const home=()=>{setMode('menu');newMatch([level,level])};$('quit').onclick=home;$('home').onclick=home;$('pauseB').onclick=()=>setPause(true)
@@ -118,5 +120,5 @@ if(touchy){const J=$('stick');let id=null,o;const mv=e=>{const r=J.getBoundingCl
  J.onpointerdown=e=>{id=e.pointerId;J.setPointerCapture(id);mv(e)};J.onpointermove=e=>e.pointerId===id&&mv(e);J.onpointerup=J.onpointercancel=()=>{id=null;touch.x=touch.y=0;J.firstElementChild.style.transform=''}
  document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.k==='guard')touch.guard=true;press(0,b.dataset.k)};b.onpointerup=b.onpointercancel=()=>{if(b.dataset.k==='guard')touch.guard=false}})}
 new ResizeObserver(()=>dirtySize=true).observe(stage)
-window.bari={get match(){return match},get mode(){return mode},get paused(){return paused},get ratio(){return ratio},begin,get real(){return real},side}
+window.bari={get match(){return match},get mode(){return mode},get paused(){return paused},get ratio(){return ratio},begin,get real(){return real},side,FX}
 setMode('menu');newMatch(['normal','normal']);requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)})
