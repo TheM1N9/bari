@@ -42,8 +42,24 @@ export function solve(w){
 // A raised foot meets things with its sole and toes. In the air it hangs off the leg, on contact it lies flat.
 export function footPoints(b,f){const u=f.un||V(0,1,0),t=f.td||V(cos(b.yaw),0,-sin(b.yaw)),z=t.clone().cross(u),at=(x,y,r)=>[f.p.clone().addScaledVector(t,x).addScaledVector(z,y),r];return[at(0,0,.014),at(.040,0,.010),at(.074,0,.008),at(.048,.027,.008),at(.048,-.027,.008),at(-.024,0,.008)]}
 function hang(b,f){const u=V(b.x,b.y-.03,b.z).sub(f.p).normalize(),t=V(cos(b.yaw),0,-sin(b.yaw));t.addScaledVector(u,-u.dot(t));if(t.length()<.5)t.set(0,1,0).addScaledVector(u,-u.y);return[t.normalize(),u]}
+// A bird's own parts are solid to each other as well.
+function own(b){
+ let S=shape(b);const T=[S[0]]
+ // A neck has bones: it cannot be squashed short or doubled back over the shoulders.
+ {const A=S[1].p,f=axes(b).f,d=b.headP.clone().sub(A);let l=d.length();const c=d.dot(f);if(c<.42*l){d.addScaledVector(f,.42*l-c);l=d.length()}if(l<.150)d.setLength(.150);b.headP.copy(A).add(d);b.headP.y=max(.045,b.headP.y)}
+ // The head cannot sink into the chest.
+ for(let k=0;k<3;k++){const g=outside(T,b.headP)-.046;if(g>=0)break;const G=grad(T,b.headP);b.headP.addScaledVector(G,-g);const v=b.hv.dot(G);if(v<0)b.hv.addScaledVector(G,-v)}
+ // A tucked foot stays below the belly and off the neck.
+ S=shape(b);const body=S.slice(0,4)
+ for(const f of b.feet)if(f.air>.05)for(let k=0;k<3;k++){const g=outside(body,f.p)-.034;if(g>=0)break;const G=grad(body,f.p);if(G.y>-.2)G.y=-.2;f.p.addScaledVector(G.normalize(),-g);f.p.y=max(.012,f.p.y)}
+ // Feet and shanks do not cross. The foot that is moving goes round.
+ const[p,q]=b.feet,[x,z]=[sin(b.yaw),cos(b.yaw)],ax=p.p.x-q.p.x,az=p.p.z-q.p.z,side=ax*x+az*z,fore=abs(ax*cos(b.yaw)-az*sin(b.yaw)),want=.062-.03*clamp((fore-.09)/.05)-.03*clamp((abs(p.p.y-q.p.y)-.05)/.06)
+ if(side<want){const m=o=>o.sw||o.air>.03||b.air?1:.0,a=m(p),c=m(q),t=a+c;if(t>0){const e=want-side;p.p.x+=x*e*a/t;p.p.z+=z*e*a/t;q.p.x-=x*e*c/t;q.p.z-=z*e*c/t;for(const[o,s]of[[p,1],[q,-1]])if(o.sw){o.sw.to.x+=x*e*s*.5;o.sw.to.z+=z*e*s*.5}}}
+}
+const grad=(S,p)=>{const e=.004,o=outside(S,p),G=V(outside(S,p.clone().add(V(e,0,0)))-o,outside(S,p.clone().add(V(0,e,0)))-o,outside(S,p.clone().add(V(0,0,e)))-o);return G.lengthSq()<1e-12?G.set(0,-1,0):G.normalize()}
 // Raised feet stop at the rival's surface, spread wings fold against it.
 export function limbs(w,dt){
+ for(const b of w.b)own(b)
  // Raised neck feathers flatten where something leans on them.
  for(const b of w.b)b.press+=((b.pressed?.75:0)-b.press)*(1-Math.exp(-dt*(b.pressed?14:5)))
  for(const b of w.b){const S=shape(b.foe),near=b.dist()<1.15,[a,c]=b.dir()

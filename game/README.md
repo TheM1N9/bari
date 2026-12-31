@@ -1,6 +1,6 @@
 # బరి · BARI
 
-[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.1/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
+[Download the offline game](https://github.com/TheM1N9/bari/releases/download/v0.5.2/BARI-game.html). Open the saved HTML in a WebGL 2 browser. The game, art and sounds are embedded. Only the optional links in Rules need a connection.
 
 Choose **Two players** to share a computer, **Play the computer** to face Easy, Normal or Hard, or **Watch a fight** to let two computer players compete. There is no network multiplayer. Touch controls are available in solo mode.
 
@@ -45,9 +45,11 @@ npm ci --prefix build
 cd game
 node build.cjs
 node check.mjs 100 normal normal
+node check.mjs 100 normal normal --alternate
 node rulestest.mjs
 node reach.mjs
 node overlap.mjs 12 normal assert
+node selfcheck.mjs 3 list assert
 node rigcheck.mjs 1000 1
 node playtest.cjs
 node padtest.cjs
@@ -60,5 +62,9 @@ The game already includes the audio. To rebuild it, run `node sounds.mjs` from t
 The [collision solver](src/body.js) uses tapered capsules along the trunk, neck, head and beak. It resolves contact at the affected body parts. Raised feet adjust to the surface, wings fold and neck feathers flatten under pressure. Interrupted jumps bring the feet down with the hips. The two birds alternate who acts first on each simulation tick.
 
 [The overlap test](overlap.mjs) samples every fourth fight tick across 12 seeded Normal matches. It checks selected mesh vertices against the opponent’s trunk, neck and skull approximations. Poses more than 1.05 m apart count as clear. The test flags penetration deeper than 4 mm and fails if the flagged share exceeds 1% or estimated depth exceeds 3.5 cm. It cannot detect every intersection. Brief clipping during impacts and loose tail feathers brushing through the opponent are still possible.
+
+Neck feathers bend with the neck and spread across the shoulders. The rig limits how far the head can tuck toward the chest and adjusts the wings, hocks and feet to reduce clipping.
+
+[The self-contact test](selfcheck.mjs) samples both birds every 12th simulation tick in three seeded Normal versus Hard matches. It also samples every eighth tick during crowing, wing displays, shaking, knockdowns and lying down. It counts overlaps deeper than 6 mm against simplified body shapes. It skips feather roots and does not check loose feathers against each other. Tight bends can still push neck feathers about 1 cm into the neck. In one sampled midair dodge, thigh feathers crossed into the neck by 2.6 cm.
 
 The match audit checks scores, stamina, balance, cooldowns, combo length and contact gaps. The rig check samples a seeded match at the specified stride. Passing one seed does not cover every possible pose. The browser tests cover keyboard play, simulated controllers and emulated phone layouts. Physical phone and gamepad testing is still outstanding.

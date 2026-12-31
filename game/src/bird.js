@@ -136,23 +136,55 @@ function buildTail(tail,P){
  }
  F.bake(tail)
 }
-// Neck: overlapping rings on short segments that follow a curve from chest to skull.
-const SEG=7
+// Neck. Every hackle is laid along the neck's own curve, then over the shoulders, a little above the skin.
+// Curve the feathers with the neck to reduce clipping at the bend and shoulders.
+const sm01=x=>{x=clamp(x);return x*x*(3-2*x)}
+const SEG=7,CUT=56,NR=u=>mix(.050,.0225,pow(clamp(u),.75))
+const xs=x=>{x=clamp(x,prof[0][1],prof[6][1]);let j=0;while(j<5&&x>prof[j+1][1])j++;const a=prof[j],b=prof[j+1];let lo=a[0],hi=b[0];for(let k=0;k<12;k++){const m=(lo+hi)/2;lob(m,1)<x?lo=m:hi=m}return(lo+hi)/2}
+const TRX=48,TR=Array.from({length:TRX+1},(_,i)=>{const x=-.205+.363*i/TRX,s=xs(x);return[lob(s,2),lob(s,3),lob(s,4)]})
+// Trunk outline at x: centre height, half height, half width.
+const slice=(x,o)=>{const f=clamp((x+.205)/.363)*TRX,i=min(TRX-1,f|0),u=f-i,a=TR[i],b=TR[i+1];o[0]=a[0]+(b[0]-a[0])*u;o[1]=a[1]+(b[1]-a[1])*u;o[2]=a[2]+(b[2]-a[2])*u;return o}
 function buildNeck(parent,P){
- const segs=[]
- for(let i=0;i<SEG;i++){
-  const g=group(parent),u=i/(SEG-1),R=mix(.044,.0215,pow(u,.8)),F=new Plumes()
-  const b=new T.SphereGeometry(1,16,12);b.scale(.040,R*.92,R*.92);mesh(g,paint(b,P.hackle[2][0]),dark)
-  const N=u>.8?40:46
-  for(let ring=0;ring<2;ring++)for(let k=0;k<N;k++){
-   const a=2*PI*(k+ring*.5)/N+jit(.09),up=cos(a),low=u<.45&&up<-.35,[c0,c1]=low?pick(P.breast):pick(P.hackle)
-   const L=mix(.135,.062,u)*(.82+.36*rnd())*(up<-.3?.8:1),x0=.022-ring*.013+jit(.005),w=mix(.0062,.0043,u)
-   const make=(open,drop)=>t=>{const r=R*(.94+.05*ring)+.003+open*pow(t,.85)*L-.010*t*t*open;return V(x0-L*t*(1-.28*open),cos(a)*r-drop*t*t*L*.35,sin(a)*r)}
-   F.add(make(.10,.5),V(0,-sin(a),cos(a)),w,c0,c1,{stripe:P.stripe*(low?0:mix(1,.35,u)),gloss:low?.35:.08,n:6,round:.8,fray:.95,b:make(.50+.18*rnd(),.15)})
-  }
-  segs.push({g,m:F.bake(g,true)})
+ const F=new Plumes(),A=[],ROWS=17
+ for(let r=0;r<ROWS;r++){const u0=r/(ROWS-1),N=Math.round(mix(52,34,u0));for(let k=0;k<N;k++){
+  const u=clamp(u0+jit(.022)),a=2*PI*(k+(r%2)*.5)/N+jit(.08),up=cos(a),low=u<.42&&up<-.35,[c0,c1]=low?pick(P.breast):pick(P.hackle),L=mix(.128,.060,u)*(.82+.36*rnd())*(up<-.3?.8:1),w=mix(.0066,.0044,u),n=6
+  F.add(t=>V(-L*t,.05,0),V(0,0,1),w,c0,c1,{stripe:P.stripe*(low?0:mix(1,.35,u)),gloss:low?.35:.08,n,round:.8,fray:.95})
+  const lift=.0022+.0045*rnd(),open=(.46+.20*rnd())*(up<0?mix(1,mix(.16,.75,u),min(1,-up*1.6)):1);for(let j=0;j<=n;j++){const t=j/n,wd=w*max(.03,pow(sin(PI*min(1,.10+.90*pow(t,.86))),.8));for(let q=-1;q<=1;q++)A.push(u,cos(a),sin(a),L*t,lift+.0045*sin(t*2.6),open*L*pow(t,.92),wd*q,q?-wd*.22:0,t)}
+ }}
+ const m=F.bake(parent),g=m.geometry,D=new Float32Array(A),pos=g.attributes.position,nor=g.attributes.normal;pos.setUsage(T.DynamicDrawUsage);nor.setUsage(T.DynamicDrawUsage)
+ const CN=16,CM=22,core=loft((u,a)=>V(u,cos(a),sin(a)),CM,CN),cm=mesh(parent,paint(core,P.hackle[2][0]),dark),cp=core.attributes.position
+ const HX=V(),JD=new Float32Array(SEG),joints=Array.from({length:SEG},()=>group(parent)),n=CUT+1,C=new Float32Array(n*15),pt=Array.from({length:n},V),tn=Array.from({length:n},V),nn=Array.from({length:n},V),bb=V(),x1=V(),o3=[0,0,0],inv=new T.Matrix4();let sign=0
+ const pose=(cv,body,headUp,flare,skull)=>{HX.copy(skull)
+  // Even steps along the curve, with a frame carried along it and untwisted into the head.
+  let len=0;const raw=cv.getPoints(90),acc=[0];for(let i=1;i<=90;i++)acc.push(len+=raw[i].distanceTo(raw[i-1]));let j=0;for(let i=0;i<n;i++){const d=len*i/CUT;while(j<89&&acc[j+1]<d)j++;pt[i].copy(raw[j]).lerp(raw[j+1],clamp((d-acc[j])/(acc[j+1]-acc[j]||1)))}
+  for(let i=0;i<n;i++)tn[i].copy(pt[min(CUT,i+1)]).sub(pt[max(0,i-1)]).normalize()
+  nn[0].setFromMatrixColumn(body,1).normalize();nn[0].addScaledVector(tn[0],-nn[0].dot(tn[0])).normalize();for(let i=1;i<n;i++)nn[i].copy(nn[i-1]).addScaledVector(tn[i],-nn[i-1].dot(tn[i])).normalize()
+  x1.copy(headUp).addScaledVector(tn[CUT],-headUp.dot(tn[CUT])).normalize();const twist=Math.atan2(bb.crossVectors(tn[CUT],nn[CUT]).dot(x1),nn[CUT].dot(x1)),ds=len/CUT
+  for(let i=0;i<n;i++){const u=i/CUT,th=twist*u*u*(3-2*u),c=cos(th),s=sin(th);bb.crossVectors(tn[i],nn[i]);const Nx=nn[i].x*c+bb.x*s,Ny=nn[i].y*c+bb.y*s,Nz=nn[i].z*c+bb.z*s,p=max(0,i-2),q=min(CUT,i+2),k=1/((q-p)*ds),o=i*15,T0=tn[i]
+   C[o]=pt[i].x;C[o+1]=pt[i].y;C[o+2]=pt[i].z;C[o+3]=T0.x;C[o+4]=T0.y;C[o+5]=T0.z;C[o+6]=Nx;C[o+7]=Ny;C[o+8]=Nz;C[o+9]=T0.y*Nz-T0.z*Ny;C[o+10]=T0.z*Nx-T0.x*Nz;C[o+11]=T0.x*Ny-T0.y*Nx;C[o+12]=(tn[q].x-tn[p].x)*k;C[o+13]=(tn[q].y-tn[p].y)*k;C[o+14]=(tn[q].z-tn[p].z)*k}
+  let fold=0;for(let i=0;i<n;i++)fold=max(fold,C[i*15+12]**2+C[i*15+13]**2+C[i*15+14]**2);fold=fold>36
+  joints.forEach((g,k)=>{const i=Math.round(k/(SEG-1)*.95*CUT);JD[k]=i*ds;g.position.copy(pt[i])})
+  const e=body.elements,E=inv.copy(body).invert().elements,st=pow(clamp(len/.20,.70,1.4),.6),X=new Float32Array(15),out=[0,0,0,0,0,0]
+  // A point h above the skin at distance d along the neck. Behind the neck base it follows the trunk.
+  const at=(d,ca,sa,h,wx,r0)=>{const f=clamp(d/ds,0,CUT-.001),i=f|0,u=f-i,o=i*15;for(let k=0;k<15;k++)X[k]=C[o+k]+(C[o+15+k]-C[o+k])*u
+   const dx=X[6]*ca+X[9]*sa,dy=X[7]*ca+X[10]*sa,dz=X[8]*ca+X[11]*sa,bend=X[12]*dx+X[13]*dy+X[14]*dz;let R=r0;if(bend>0)h=min(h,max(.002,.80/bend-R)) // inside of a bend: stay short of the fold
+   const tx=-X[6]*sa+X[9]*ca,ty=-X[7]*sa+X[10]*ca,tz=-X[8]*sa+X[11]*ca,rr=R+h;let px=X[0]+dx*rr+tx*wx,py=X[1]+dy*rr+ty*wx,pz=X[2]+dz*rr+tz*wx,ox=dx,oy=dy,oz=dz,bx=X[3],by=X[4],bz=X[5]
+   if(d<.055){const lx=min(.156,.128+d);slice(lx,o3);const g=h+.009+.013*clamp((.115-lx)/.05)*abs(sa),yy=o3[0]+(o3[1]+g)*ca-sa*wx,zz=(o3[2]+g)*sa+ca*wx,w=clamp(d/.055),k=w*w*(3-2*w);const wxx=e[0]*lx+e[4]*yy+e[8]*zz+e[12],wy=e[1]*lx+e[5]*yy+e[9]*zz+e[13],wz=e[2]*lx+e[6]*yy+e[10]*zz+e[14];px=wxx+(px-wxx)*k;py=wy+(py-wy)*k;pz=wz+(pz-wz)*k
+    const ux=e[4]*ca+e[8]*sa,uy=e[5]*ca+e[9]*sa,uz=e[6]*ca+e[10]*sa;ox=ux+(ox-ux)*k;oy=uy+(oy-uy)*k;oz=uz+(oz-uz)*k;bx=e[0]+(bx-e[0])*k;by=e[1]+(by-e[1])*k;bz=e[2]+(bz-e[2])*k}
+   // Raised or bent feathers that reach the back or breast rest on it.
+   const lx=E[0]*px+E[4]*py+E[8]*pz+E[12];if(lx<.170&&lx>-.2){let ly=E[1]*px+E[5]*py+E[9]*pz+E[13],lz=E[2]*px+E[6]*py+E[10]*pz+E[14];slice(min(lx,.150),o3);const nose=lx>.140?sqrt(max(0,1-((lx-.140)/.030)**2)):1;o3[1]*=nose;o3[2]*=nose;const g=.010*nose+1e-4,a=(ly-o3[0])/(o3[1]+g),b=lz/(o3[2]+g),q=sqrt(a*a+b*b);if(q<1){if(q<.08){ly=o3[0]+ca*(o3[1]+g);lz=sa*(o3[2]+g)}else{ly=o3[0]+(ly-o3[0])/q;lz/=q}px=e[0]*lx+e[4]*ly+e[8]*lz+e[12];py=e[1]*lx+e[5]*ly+e[9]*lz+e[13];pz=e[2]*lx+e[6]*ly+e[10]*lz+e[14]}}
+   // Nor may they enter another stretch of the neck when it folds.
+   if(fold)for(let k=0;k<SEG;k++){if(abs(JD[k]-d)<.05)continue;const J=joints[k].position,r=NR(JD[k]/len),a=px-J.x,b=py-J.y,c=pz-J.z,q=a*a+b*b+c*c;if(q<r*r&&q>1e-9){const k=r/sqrt(q);px=J.x+a*k;py=J.y+b*k;pz=J.z+c*k}}
+   {const a=px-HX.x,b=py-HX.y,c=pz-HX.z,q=a*a+b*b+c*c;if(q<.00090&&q>1e-9){const k=.0300/sqrt(q);px=HX.x+a*k;py=HX.y+b*k;pz=HX.z+c*k}}
+   out[0]=px;out[1]=max(.002,py);out[2]=pz;out[3]=ox;out[4]=oy;out[5]=oz;out[6]=bx;out[7]=by;out[8]=bz;out[9]=tx;out[10]=ty;out[11]=tz}
+  const pa=pos.array,na=nor.array,V9=D.length/9
+  for(let i=0,o=0,w=0;i<V9;i++,o+=9,w+=3){const u=D[o],Lt=D[o+3]*st,fl=flare*D[o+5]*st,d=u*len*.965+.004-Lt*(1-.22*flare),h=D[o+4]+fl*(d<0?1-.45*min(1,-d/.07):1)+D[o+7];at(d,D[o+1],D[o+2],h,D[o+6],NR(d/len))
+   pa[w]=out[0];pa[w+1]=out[1];pa[w+2]=out[2];const sl=flare*.55,sd=D[o+6]?Math.sign(D[o+6])*.24:0;let a=(out[3]+out[6]*sl+out[9]*sd),b=(out[4]+out[7]*sl+out[10]*sd),c=(out[5]+out[8]*sl+out[11]*sd);const l=(sign||1)/sqrt(a*a+b*b+c*c);na[w]=a*l;na[w+1]=b*l;na[w+2]=c*l}
+  if(!sign){const ix=g.index.array,p=k=>V(pa[ix[k]*3],pa[ix[k]*3+1],pa[ix[k]*3+2]),a=p(12),f=p(13).sub(a).cross(p(14).sub(a)),w=ix[12]*3;sign=f.x*na[w]+f.y*na[w+1]+f.z*na[w+2]<0?-1:1;if(sign<0)for(let i=0;i<na.length;i++)na[i]*=-1}
+  pos.needsUpdate=nor.needsUpdate=true
+  for(let i=0,k=0;i<=CM;i++)for(let j=0;j<=CN;j++,k++){const u=i/CM,a=j/CN*2*PI,d=u*len;at(d,cos(a),sin(a),-.006,0,NR(u));cp.setXYZ(k,out[0],out[1],out[2])}cp.needsUpdate=true;core.computeVertexNormals()
  }
- return segs
+ return{joints,core:cm,hackle:m,pose}
 }
 function buildHead(head,P,pale){
  const parts=[],red=pale?0xb01b14:0x9f1a15
@@ -231,7 +263,7 @@ function buildLeg(root,P,s){
 const X=V(1,0,0),Y=V(0,1,0),basis=(q,x,y)=>{const a=x.clone().normalize(),c=a.clone().cross(y).normalize(),b=c.clone().cross(a);return q.setFromRotationMatrix(new T.Matrix4().makeBasis(a,b,c))}
 export function bird(scene,i){
  seed=9137+i*311;const P=PAL[i],root=group(scene),body=group(root),neck=group(root),head=group(root),tail=group(body,-.172,.050,0)
- const bendFlank=buildBody(body,P);buildTail(tail,P);const segs=buildNeck(neck,P),{jaw,lids}=buildHead(head,P,i===0)
+ const bendFlank=buildBody(body,P);buildTail(tail,P);const hackle=buildNeck(neck,P),{jaw,lids}=buildHead(head,P,i===0)
  const wings=[1,-1].map(s=>buildWing(body,P,s)),legs=[1,-1].map(s=>buildLeg(root,P,s))
  const hull=g=>{const p=g.geometry.attributes.position,a=[];for(let i=0;i<p.count;i++)a.push(V().fromBufferAttribute(p,i));return a}
  const tailPts=hull(tail.children[0]),q=V(),m4=new T.Matrix4()
@@ -254,23 +286,11 @@ export function bird(scene,i){
   const flat=V(cos(s.yaw),0,-sin(s.yaw));look.lerp(flat,s.lookUp>.05?.95:.22).normalize();if(s.sac&&!(s.lookUp>.05))look.applyAxisAngle(Y,s.sac[0]*(1-s.spread));look.y=clamp(look.y+(s.sac?s.sac[1]*.5:0),-.5,.35)+(s.lookUp||0)*1.25;look.normalize()
   const A=V(.128,.040,0).applyQuaternion(s.q).add(s.p),D=s.head.clone().addScaledVector(look,-.022).add(V(0,-.006,0)),L=A.distanceTo(D)
   const B=A.clone().addScaledVector(fwd,L*.40).addScaledVector(up,L*.12),C=D.clone().addScaledVector(look,-L*.34).add(V(0,-L*.10,0)),cv=new T.CubicBezierCurve3(A,B,C,D)
-  segs.forEach(({g,m},k)=>{const u=k/(SEG-1)*.95;g.position.copy(cv.getPoint(u));basis(g.quaternion,cv.getTangent(u),up.clone().lerp(Y,u));g.scale.set(clamp(L/.20,.72,1.35),1,1);m.morphTargetInfluences[0]=s.flare*(.94+.06*sin(t*23+k))
-   // Lift the overlapping hackles against the soil as the head drops.
-   // Use the flared geometry for clearance, leaving the skull and joints alone.
-   m.position.set(0,0,0)
-   if(g.position.y<.225){
-    g.updateMatrix()
-    let bottom=.002
-    for(let j=0;j<m.geometry.attributes.position.count;j++){
-     m.getVertexPosition(j,q)
-     bottom=min(bottom,q.applyMatrix4(g.matrix).y)
-    }
-    if(bottom<.002)m.position.set(0,.002-bottom,0).applyQuaternion(g.quaternion.clone().invert()).divide(g.scale)
-   }
-  })
   head.position.copy(s.head);head.scale.setScalar(1.08);basis(head.quaternion,look,Y);head.rotateX(.05*sin(t*3.1+i*2)+(s.tilt||0));jaw.rotation.z=-.03-.08*s.spread-.46*(s.beak||0);const bl=(t*.37+i*.41+.13*sin(t*.9))%1;lids.forEach(l=>l.visible=bl<.030)
+  body.updateMatrix();hackle.pose(cv,body.matrix,Y.clone().applyQuaternion(head.quaternion),clamp(s.flare*(.96+.04*sin(t*23)),0,1.05),V(.003,0,0).applyQuaternion(head.quaternion).add(head.position))
   // Wings beat at the measured elevations; both sides share one reading.
-  for(const w of wings){const wk=clamp((s.ws||0)*w.s),o=min(max(s.spread,wk),(w.s>0?s.roomR:s.roomL)??1),e=max(s.elev*s.spread*(1-wk)+(s.we||0)*wk,(w.s*s.roll-Math.asin(clamp((s.p.y-.05)/.46)))*min(1,o*2.5));w.m.morphTargetInfluences[0]=o;w.g.rotation.set(-w.s*e,0,-.16*o*sin(e),'XYZ');w.g.position.z=w.s*(.060+.006*o)}
+  for(const w of wings){const wk=clamp((s.ws||0)*w.s),o=min(max(s.spread,wk),(w.s>0?s.roomR:s.roomL)??1),e=max(s.elev*s.spread*(1-wk)+(s.we||0)*wk,(w.s*s.roll-Math.asin(clamp((s.p.y-.05)/.46)))*min(1,o*2.5));w.m.morphTargetInfluences[0]=o;const sw=clamp((o-.12)/.6),lift=e*sw*sw*(3-2*sw);w.g.rotation.set(-w.s*max(lift,-.62),0,-.16*o*sin(lift),'XYZ');w.g.position.z=w.s*(.060+.034*sm01(o/.9)+.022*4*o*(1-o)*(.35+.65*clamp(abs(e)))+.012*o*clamp(-lift/.6))}
+  const inB=body.matrix.clone().invert(),o3=[0,0,0],lp=V(),clearTrunk=(p,g,sd)=>{lp.copy(p).applyMatrix4(inB);if(lp.x<-.2||lp.x>.15)return;slice(lp.x,o3);const a=(lp.y-o3[0])/(o3[1]+g),b=lp.z/(o3[2]+g),q=a*a+b*b;if(q>=1)return;const y=min(0,a),z=max(.35,b*sd)*sd,k=1/sqrt(y*y+z*z||1);lp.y=o3[0]+y*k*(o3[1]+g);lp.z=z*k*(o3[2]+g);p.copy(lp.applyMatrix4(body.matrix))}
   legs.forEach((l,j)=>{
    const f=s.feet[j],pelvis=V(-.012,-.030,l.s*.046).applyQuaternion(s.q).add(s.p)
    const ank=f.p.clone().add(V(0,.003,0)),R=TIB+TAR
@@ -291,6 +311,7 @@ export function bird(scene,i){
    const st=n/r,hock=hip.clone().addScaledVector(ax,k*(n>r?st:1)).addScaledVector(back,h),low=max(0,.053-hock.y),end=n<.075?hip.clone().addScaledVector(ax,.075):ank
    info.miss=max(info.miss,end.distanceTo(f.p.clone().add(V(0,.003,0))))
    hock.addScaledVector(V(0,0,l.s).applyQuaternion(s.q),low*.8);hock.y=max(.053,hock.y) // deep squat splays the hocks
+   clearTrunk(hock,.017,l.s)
    const z=ax.clone().cross(back)
    l.tib.position.copy(hip);const ty=hock.clone().sub(hip);l.tib.scale.set(1,ty.length()/TIB,1);l.tib.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(ty.clone().normalize().cross(z).normalize(),ty.clone().normalize(),z.clone().normalize()))
    l.tar.position.copy(end);const u=hock.clone().sub(end);l.tar.scale.set(1,u.length()/TAR,1);u.normalize();const fx=u.clone().cross(z).normalize();if(fx.dot(flat)<0)fx.negate();l.tar.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(fx,u,fx.clone().cross(u)))
@@ -301,6 +322,7 @@ export function bird(scene,i){
    l.foot.quaternion.copy(qa).slerp(qb,curl);l.m.morphTargetInfluences[0]=curl*.75
   })
  }
- info.solids={body,head,necks:segs.map(({g},k)=>({o:g,r:mix(.040,.0195,pow(k/(SEG-1),.8))})),probe:{trunk:[body.children.find(c=>c.isMesh)],neck:segs.map(x=>x.g.children[0]),head:head.children.filter(c=>c.isMesh),foot:legs.map(l=>l.m),thigh:legs.map(l=>l.tib.children[0]),shank:legs.map(l=>l.tar.children[0])}}
+ info.solids={body,head,necks:hackle.joints.map((o,k)=>({o,r:NR(k/(SEG-1)*.95)-.008})),probe:{trunk:[body.children.find(c=>c.isMesh)],neck:[hackle.core],head:head.children.filter(c=>c.isMesh),foot:legs.map(l=>l.m),thigh:legs.map(l=>l.tib.children[0]),shank:legs.map(l=>l.tar.children[0])}}
+ info.parts={neck:[hackle.hackle],wing:wings.map(w=>w.m),tail:tail.children.filter(o=>o.isMesh),body:body.children.filter(o=>o.isMesh).slice(1),thighFeathers:legs.map(l=>l.tib.children[1]),legs}
  return info
 }

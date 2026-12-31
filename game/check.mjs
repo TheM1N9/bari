@@ -1,10 +1,13 @@
 // Plays full matches between computer players and audits every one against the rulebook.
 import {Match,reseed} from './src/game.js'
 import {MOVES,BOUT} from './src/rules.js'
-import {skin} from './src/moves.js'
 import assert from 'node:assert/strict'
 const n=+(process.argv[2]||40),A=process.argv[3]||'normal',B=process.argv[4]||A,how={},moves={},hits={},wins=[0,0];let rounds=0,time=0,maxPush=0,gapMax=0,downs=0,early=[],bad=[]
-for(let g=0;g<n;g++){reseed(1000+g*7919);const m=new Match();m.log=[];m.start({cpu:[A,B]});let last={},st=[100,100],k=0
+// Preserve the original regression cases. Run with --alternate for a second seed set.
+const alternate=process.argv.includes('--alternate')
+const seedFor=g=>alternate?Math.floor(Math.abs(Math.sin(1+g*12.9898)*43758.5453)%1*4294967295):1000+g*7919
+assert(Number.isInteger(n)&&n>0)
+for(let g=0;g<n;g++){reseed(seedFor(g));const m=new Match();m.log=[];m.start({cpu:[A,B]});let last={},st=[100,100],k=0
  while(m.phase!=='done'&&k++<120*600){m.step();for(const s of m.w.now)if(![s.p.x,s.p.y,s.p.z,s.head.x,s.head.y,s.yaw].every(Number.isFinite))throw Error('NaN');for(const s of m.w.ref.s){assert(s.sta>=-1e-6&&s.sta<=BOUT.stamina);assert(s.bal>=0&&s.bal<=BOUT.balance);assert(s.bal>0||s.down,'Standing with zero balance')}}
  assert.equal(m.phase,'done','match '+g+' did not finish');wins[m.champion]++;assert(m.history.length<=3)
  for(const h of m.history){how[h.how]=(how[h.how]||0)+1;rounds++;time+=h.clock;assert(h.clock<=BOUT.time+30)}
