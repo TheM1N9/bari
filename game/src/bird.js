@@ -1,7 +1,9 @@
+import {headSkin,EYE} from './head.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {V,clamp} from './solve.js'
 import {lit} from './light.js'
+import {ROOSTERS,KINDS} from './roosters.js'
 const {sin,cos,PI,sqrt,max,min,pow,abs}=Math
 let seed=9137
 export const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -43,12 +45,12 @@ lit(feather,{lite:true,sss:[.014,.70,['1.08','.90','.62']]})
 const horn=(c,o={})=>lit(new T.MeshPhysicalMaterial({color:c,roughness:.46,clearcoat:.25,clearcoatRoughness:.5,...o}),{lite:true,sss:[.007,.45,['1.1','.72','.38']]})
 const skinMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.62,clearcoat:.16,clearcoatRoughness:.5})
 skinMat.onBeforeCompile=s=>{
- s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;')
- s.fragmentShader=NOISE+'\nvarying vec3 vO;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n float pap=vn(vO.xy*620.)*.6+vn(vO.zy*540.+7.)*.4;float big=vn(vO.xy*150.+vO.z*90.);diffuseColor.rgb*=(.55+.60*pap)*(.72+.5*big);')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 gp=vec3(dFdx(pap),dFdy(pap),0.);normal=normalize(normal-gp*.8);')
+ s.vertexShader='varying vec3 vO;varying mat3 vNM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vNM=normalMatrix;')
+ s.fragmentShader=NOISE+'\nvarying vec3 vO;varying mat3 vNM;float papil(vec3 p){return vn(p.xy*820.+p.z*310.)*.55+vn(p.zy*760.+p.x*290.+7.)*.45;}\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n float pap=papil(vO);float big=vn(vO.xy*150.+vO.z*90.);diffuseColor.rgb*=(.55+.60*pap)*(.72+.5*big);')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 gp=vec3(papil(vO+vec3(.0005,0.,0.)),papil(vO+vec3(0.,.0005,0.)),papil(vO+vec3(0.,0.,.0005)))-pap;gp=vNM*gp;normal=normalize(normal-(gp-normal*dot(gp,normal))*.55);')
 }
 // Blood close under thin skin: comb and wattles glow when the sun is behind them.
-lit(skinMat,{lite:true,sss:[.010,.95,['1.30','.40','.24']]})
+lit(skinMat,{lite:true,sss:[.008,.42,['1.15','.26','.15']]})
 const dark=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.95}),{lite:true})
 const paint=(g,c,v=.12)=>{const C=hex(c),a=[];for(let i=0;i<g.attributes.position.count;i++){const f=1+jit(v);a.push(C.r*f,C.g*f,C.b*f)}g.setAttribute('color',new T.Float32BufferAttribute(a,3));return g}
 const mesh=(p,g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;p.add(o);return o}
@@ -66,7 +68,7 @@ class Plumes{
    for(let k=-1;k<=1;k++){const q=v.clone().addScaledVector(a,wd*k).addScaledVector(nr,k?-wd*cup:0);out.push(q.x,q.y,q.z)}
   }}
   lay(this.p,path,side);lay(this.q,b||path,sideB||side)
-  for(let j=0;j<=n;j++)for(let k=-1;k<=1;k++){this.c.push(A.r*f,A.g*f,A.b*f);this.t.push(B.r*f,B.g*f,B.b*f);this.f.push(stripe,gloss,s,fray);this.u.push(k,j/n)}
+  for(let j=0;j<=n;j++)for(let k=-1;k<=1;k++){this.c.push(A.r*f,A.g*f,A.b*f);this.t.push(B.r*f,B.g*f,B.b*f);this.f.push(stripe,gloss*sheen,s,fray);this.u.push(k,j/n)}
   for(let j=0;j<n;j++)for(let k=0;k<2;k++){const a=start+j*3+k;this.i.push(a,a+3,a+1,a+1,a+3,a+4)}
  }
  bake(parent,morph){
@@ -76,13 +78,8 @@ class Plumes{
   return mesh(parent,g,feather)
  }
 }
-const PAL=[{ // pale bird: straw hackle and saddle, black breast and tail, blue-black wing
- hackle:[[0x9c7c44,0xe3c88c],[0x7d6236,0xd3b374],[0xb0925a,0xeedcae]],stripe:.92,mantle:[[0x4a3a20,0xd9bb78],[0x2a241c,0xe2c88c],[0x101118,0x20222e],[0x5a4828,0xdcc080]],saddle:[[0x9c7a3c,0xdcbc78],[0xa98848,0xe8d096],[0x3a2d1a,0xc8a45c]],
- breast:[[0x0e0e12,0x22222a],[0x111015,0x2b292d],[0x1a1512,0x3b3126]],cover:[[0x12131a,0x272b3a],[0x3b3020,0xcaab68],[0x0e1017,0x1e2a40],[0x14161e,0x2a3144]],flight:[[0x0c0d12,0x15171f],[0x10121a,0x1a1e2b]],tail:[[0x07090b,0x0c1416],[0x090b10,0x0a171c]],thigh:[[0x100f12,0x29272b],[0x15120f,0x382f25]],leg:0xcf9c52,base:0x0c0b0d},
-{ // red bird: mahogany and orange-red hackle, dark breast, green-black tail
- hackle:[[0x54140b,0x8f3016],[0x611a0d,0xa63f1a],[0x3f0e08,0x74210f]],stripe:.42,mantle:[[0x3c0d0a,0x7a1c14],[0x4d100b,0x8f2416],[0x1c0b0a,0x4a1210]],saddle:[[0x4d110a,0x862a14],[0x380d09,0x6d1e11]],
- breast:[[0x130b0b,0x2e1412],[0x1b0c0a,0x4a1812]],cover:[[0x3d0d0a,0x741b13],[0x2a0c0b,0x58130f],[0x14121a,0x20222f]],flight:[[0x120d0f,0x1d1719],[0x1d0f0e,0x351511]],tail:[[0x06080a,0x0a1614],[0x08090e,0x0b1a1c]],thigh:[[0x160c0b,0x351411],[0x1b0d0b,0x46180f]],leg:0xd2a45e,base:0x120909}]
-
+const SIDE=[0xf0b429,0x2f7fd0] // thread on each player's bird
+let sheen=1
 // Lean, upright-chested trunk. s runs from vent to neck root.
 const prof=[[0,-.205,.040,.018,.018],[.14,-.155,.034,.050,.046],[.34,-.085,.018,.078,.066],[.56,-.01,.004,.094,.080],[.74,.06,.0,.095,.082],[.88,.115,.014,.076,.068],[1,.158,.040,.044,.042]]
 const lob=(s,i)=>{s=clamp(s);let j=0;while(j<prof.length-2&&s>prof[j+1][0])j++;const a=prof[j],b=prof[j+1],u=(s-a[0])/(b[0]-a[0]),pa=prof[j-1]||a,pb=prof[j+2]||b,h=b[0]-a[0]
@@ -152,7 +149,7 @@ function buildNeck(parent,P){
  const F=new Plumes(),A=[],ROWS=17
  for(let r=0;r<ROWS;r++){const u0=r/(ROWS-1),N=Math.round(mix(52,34,u0));for(let k=0;k<N;k++){
   const u=clamp(u0+jit(.022)),a=2*PI*(k+(r%2)*.5)/N+jit(.08),up=cos(a),low=u<.42&&up<-.35,[c0,c1]=low?pick(P.breast):pick(P.hackle),L=mix(.128,.060,u)*(.82+.36*rnd())*(up<-.3?.8:1),w=mix(.0066,.0044,u),n=6
-  F.add(t=>V(-L*t,.05,0),V(0,0,1),w,c0,c1,{stripe:P.stripe*(low?0:mix(1,.35,u)),gloss:low?.35:.08,n,round:.8,fray:.95})
+  F.add(t=>V(-L*t,.05,0),V(0,0,1),w,c0,c1,{stripe:P.stripe*(low?0:mix(1,.35,u)),gloss:low?.35:P.neckSheen||.08,n,round:.8,fray:.95})
   const lift=.0022+.0045*rnd(),open=(.46+.20*rnd())*(up<0?mix(1,mix(.16,.75,u),min(1,-up*1.6)):1);for(let j=0;j<=n;j++){const t=j/n,wd=w*max(.03,pow(sin(PI*min(1,.10+.90*pow(t,.86))),.8));for(let q=-1;q<=1;q++)A.push(u,cos(a),sin(a),L*t,lift+.0045*sin(t*2.6),open*L*pow(t,.92),wd*q,q?-wd*.22:0,t)}
  }}
  const m=F.bake(parent),g=m.geometry,D=new Float32Array(A),pos=g.attributes.position,nor=g.attributes.normal;pos.setUsage(T.DynamicDrawUsage);nor.setUsage(T.DynamicDrawUsage)
@@ -190,28 +187,19 @@ function buildNeck(parent,P){
  }
  return{joints,core:cm,hackle:m,pose}
 }
-function buildHead(head,P,pale){
- const parts=[],red=pale?0xb01b14:0x9f1a15
- const skull=new T.SphereGeometry(1,48,36),q=skull.attributes.position
- for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i);const f=max(0,x);q.setXYZ(i,x*(.034+.006*f),y*(.0265-.008*f*f)-.004*f+.002,z*(.0215-.0075*f*f))}
- skull.computeVertexNormals();parts.push(paint(skull,red,.1))
- const blob=(c,x,y,z,a,b,d,rx=0,rz=0)=>{const g=new T.SphereGeometry(1,18,14);g.scale(a,b,d);g.rotateX(rx);g.rotateZ(rz);g.translate(x,y,z);parts.push(paint(g,c,.12))}
- // Low three-ridged pea comb.
- for(const z of [-1,0,1])for(let k=0;k<9;k++){const t=k/8;blob(0xa81a14,.034-.050*t,.022+.0125*sin(PI*(.16+.78*t))+(z?-.003:.003),z*.0072,.0052,.0062+.0025*sin(t*9+z),.0042)}
- for(const s of [-1,1]){
-  blob(0x981712,.018,-.020,s*.0085,.010,.0115,.0042,s*.2,.3);blob(0x931712,-.013,-.0085,s*.0195,.0065,.0085,.0035);blob(0xa91c15,.013,.0125,s*.0165,.0115,.0036,.0042,0,-.18);blob(0x961610,.011,-.0055,s*.0185,.0125,.0048,.0035)
- }
- mesh(head,mergeGeometries(parts),skinMat)
+function buildHead(head,P){
+ mesh(head,headSkin(P.comb),skinMat)
  const lids=[];for(const s of [-1,1]){
-  const e=group(head,.0125,.0045,s*.0178);e.rotation.y=-s*.16
+  const e=group(head,EYE[0],EYE[1],s*EYE[2]);e.rotation.y=-s*.24;e.scale.setScalar(.98)
   const ball=(r,z,m,f=.55)=>{const g=new T.SphereGeometry(r,24,18);g.scale(1,1,f);const o=mesh(e,g,m);o.position.z=s*z;return o}
-  ball(.0072,0,horn(0x2a0d08,{roughness:.7}));ball(.0058,.0014,new T.MeshPhysicalMaterial({color:pale?0xe8892a:0xd9721c,roughness:.25,clearcoat:1,clearcoatRoughness:.05}));ball(.0029,.0032,new T.MeshPhysicalMaterial({color:0x050404,roughness:.12,clearcoat:1,clearcoatRoughness:.03}),.62)
+  ball(.0072,0,horn(0x2a0d08,{roughness:.7}));ball(.0058,.0014,new T.MeshPhysicalMaterial({color:P.eye,roughness:.25,clearcoat:1,clearcoatRoughness:.05}));ball(.0029,.0032,new T.MeshPhysicalMaterial({color:0x050404,roughness:.12,clearcoat:1,clearcoatRoughness:.03}),.62)
   const lid=ball(.0068,.0012,horn(0x8f3a2c,{roughness:.6}),.62);lid.visible=false;lids.push(lid)
  }
  const beak=(len,h,w,hook,y)=>loft((s,a)=>{const r=pow(1-s*.985,.72);return V(.026+len*s,y-hook*pow(s,2.4)+h*r*(cos(a)>0?1:.35)*cos(a),w*r*sin(a))},18,18)
- const bm=horn(pale?0xe3bd7c:0xb98d56,{roughness:.36,clearcoat:.5})
+ const bm=horn(P.beak,{roughness:.36,clearcoat:.5})
  mesh(head,beak(.043,.0142,.0100,.0140,.0005),bm)
- const jaw=group(head,.022,-.007,0);const j=beak(.033,-.0078,.0078,.0060,.0015);j.translate(-.022,.001,0);j.computeVertexNormals();mesh(jaw,j,new T.MeshPhysicalMaterial({color:pale?0xc79a5c:0x9b7445,roughness:.4,side:T.DoubleSide}))
+ for(const s of[-1,1]){const g=new T.SphereGeometry(.0016,10,8);g.scale(1.5,.6,.5);g.rotateZ(-.25);g.translate(.0425,.0048,s*.0072);mesh(head,g,horn(0x1c0d06,{roughness:.8}))}
+ const jaw=group(head,.022,-.007,0);const j=beak(.033,-.0078,.0078,.0060,.0015);j.translate(-.022,.001,0);j.computeVertexNormals();mesh(jaw,j,new T.MeshPhysicalMaterial({color:new T.Color(P.beak).multiplyScalar(.82),roughness:.4,side:T.DoubleSide}))
  return{jaw,lids}
 }
 // Wing: folded pose, with the fully opened pose stored as a morph.
@@ -237,7 +225,7 @@ function buildWing(parent,P,s){
  const g=group(parent,sh.x,sh.y,s*.060);return{g,s,m:F.bake(g,true)}
 }
 const TIB=.166,TAR=.136,SWING=.156
-function buildLeg(root,P,s){
+function buildLeg(root,P,s,side){
  const upper=group(root),tib=group(root),tar=group(root),foot=group(root),F=new Plumes()
  // Join the pelvis to the mobile knee instead of lengthening the shank.
  const thigh=new T.SphereGeometry(1,18,12)
@@ -254,6 +242,7 @@ function buildLeg(root,P,s){
  for(let k=0;k<19;k++){const t=(k+.6)/20,g=new T.SphereGeometry(1,12,8);g.scale(.0052,.0046,.0082);g.translate(.0066,TAR*t,0);scale.push(paint(g,leg,.12))} // front scutes
  const spur=new T.ConeGeometry(.0042,.016,10);spur.rotateZ(PI/2);spur.translate(-.015,TAR*.70,-s*.003);scale.push(paint(spur,0xb99567,.08)) // natural spur
  const lm=horn(0xffffff,{vertexColors:true,roughness:.55,clearcoat:.12});mesh(tar,mergeGeometries(scale),lm)
+ if(s>0){const g=new T.TorusGeometry(.0116,.0034,8,20);g.rotateX(PI/2);g.scale(1.1,1.5,1);g.translate(0,TAR*.80,0);const o=mesh(tar,g,new T.MeshStandardMaterial({color:SIDE[side],roughness:.8}));o.name='thread'}
  // Toes, flat, with a curled morph for flight.
  const toe=curl=>{const gs=[];for(const [an,L] of [[-.52,.060],[0,.076],[.50,.058],[PI-.25*s,.030]]){
   const pts=[];let x=0,y=.004,b=0;for(let i=0;i<=8;i++){pts.push(V(x*cos(an),y,x*sin(an)));b-=curl*(.25+.05*i);x+=L/8*cos(b);y+=L/8*sin(b)}
@@ -265,10 +254,12 @@ function buildLeg(root,P,s){
  return{s,upper,tib,tar,foot,m:mesh(foot,A,lm)}
 }
 const X=V(1,0,0),Y=V(0,1,0),basis=(q,x,y)=>{const a=x.clone().normalize(),c=a.clone().cross(y).normalize(),b=c.clone().cross(a);return q.setFromRotationMatrix(new T.Matrix4().makeBasis(a,b,c))}
-export function bird(scene,i){
- seed=9137+i*311;const P=PAL[i],root=group(scene),body=group(root),neck=group(root),head=group(root),tail=group(body,-.172,.050,0)
- const bendFlank=buildBody(body,P);buildTail(tail,P);const hackle=buildNeck(neck,P),{jaw,lids}=buildHead(head,P,i===0)
- const wings=[1,-1].map(s=>buildWing(body,P,s)),legs=[1,-1].map(s=>buildLeg(root,P,s))
+// kind picks the rooster, i the side of the ring. A mirror match darkens the second bird.
+export function bird(scene,kind,i,twin=false){
+ let P=ROOSTERS[kind].pal;if(twin){const f=c=>new T.Color(c).multiplyScalar(.5).getHex(),k=a=>a.map(p=>p.map(f));P={...P,...Object.fromEntries(Object.entries(P).map(([n,v])=>[n,Array.isArray(v)?k(v):v]))}}
+ sheen=P.sheen??1;seed=9137+KINDS.indexOf(kind)*311;const root=group(scene),body=group(root),neck=group(root),head=group(root),tail=group(body,-.172,.050,0)
+ const bendFlank=buildBody(body,P);buildTail(tail,P);const hackle=buildNeck(neck,P),{jaw,lids}=buildHead(head,P)
+ const wings=[1,-1].map(s=>buildWing(body,P,s)),legs=[1,-1].map(s=>buildLeg(root,P,s,i))
  const hull=g=>{const p=g.geometry.attributes.position,a=[];for(let i=0;i<p.count;i++)a.push(V().fromBufferAttribute(p,i));return a}
  const tailPts=hull(tail.children[0]),q=V(),m4=new T.Matrix4()
  const info={reach:0,miss:0,root}

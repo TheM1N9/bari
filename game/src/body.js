@@ -67,6 +67,8 @@ export function limbs(w,dt){
    if(!near||f.air<.05){turn(t0,u0);continue}
    for(let k=0;k<4;k++){let g=9,at=null;for(const[p,r]of footPoints(b,f)){const h=outside(S,p)-r;if(h<g){g=h;at=p}}if(g>=0)break
     const e=.004,o=outside(S,at),G=V(outside(S,at.clone().add(V(e,0,0)))-o,outside(S,at.clone().add(V(0,e,0)))-o,outside(S,at.clone().add(V(0,0,e)))-o);if(G.lengthSq()<1e-12)G.set(-a,.2,-c);hitN=G.normalize();f.p.addScaledVector(G,-g);f.p.y=max(.012,f.p.y)}
+   // The shin above a raised foot is solid too. Test it where it would sink deepest and carry the foot along.
+   for(const u of[.22,.40]){const m=f.p.clone().lerp(V(b.x,b.y-.03,b.z),u),g=outside(S,m)-.012;if(g<-.006){const G=grad(S,m);f.p.addScaledVector(G,min(.05,-g/(1-u)));f.p.y=max(.012,f.p.y)}}
    const S2=near?outside(S,f.p):9;if(!hitN&&S2<.05){const e=.004,o=S2;hitN=V(outside(S,f.p.clone().add(V(e,0,0)))-o,outside(S,f.p.clone().add(V(0,e,0)))-o,outside(S,f.p.clone().add(V(0,0,e)))-o).normalize()}
    if(hitN)turn(t0.clone().addScaledVector(hitN,-t0.dot(hitN)),hitN);else turn(t0,u0)}
   const{f:F,u:U,s:Z}=axes(b);b.room??=[1,1];[1,-1].forEach((s,i)=>{let lim=1;const side=clamp(b.A.ws*s),open=max(b.A.spread,side);if(near&&open>.12){const e=b.A.elev*b.A.spread*(1-side)+b.A.we*side,o=V(b.x,b.y,b.z).addScaledVector(F,.045).addScaledVector(U,.036).addScaledVector(Z,s*.06)

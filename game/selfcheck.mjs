@@ -6,7 +6,7 @@ import {Match,reseed,walk} from './src/game.js'
 import * as M from './src/moves.js'
 import {crow,display,shake} from './src/sim.js'
 import {bird} from './src/bird.js'
-const N=+(process.argv[2]||3),list=process.argv.includes('list'),scene=new T.Scene(),rigs=[bird(scene,0),bird(scene,1)],v=new T.Vector3(),l=new T.Vector3(),inv=new T.Matrix4(),c=new T.Vector3(),LIM=.006
+const N=+(process.argv[2]||3),list=process.argv.includes('list'),scene=new T.Scene(),rigs=[bird(scene,'abrasu',0),bird(scene,'dega',1)],v=new T.Vector3(),l=new T.Vector3(),inv=new T.Matrix4(),c=new T.Vector3(),LIM=.006
 assert(Number.isInteger(N)&&N>0)
 const P=[[-.205,.040,.012,.012],[-.155,.034,.044,.040],[-.085,.018,.072,.060],[-.01,.004,.088,.074],[.06,0,.089,.076],[.115,.014,.070,.062],[.158,.040,.038,.036]]
 const trunk=p=>{if(p.x<=P[0][0]||p.x>=P[6][0])return 0;let j=0;while(p.x>P[j+1][0])j++;const a=P[j],b=P[j+1],u=(p.x-a[0])/(b[0]-a[0]),m=k=>a[k]+(b[k]-a[k])*u,q=Math.hypot((p.y-m(1))/m(2),p.z/m(3));return q>=1?0:(1-q)*Math.min(m(2),m(3))}

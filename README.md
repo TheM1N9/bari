@@ -1,14 +1,20 @@
-# బరి · BARI
+# BARI
 
 A local 3D fighting game set near Bhimavaram during Sankranti.
 
 **[Download BARI for offline play](https://github.com/TheM1N9/bari/releases/download/v0.5.3/BARI-game.html)** · [Controls and rules](game/README.md) · [Release](https://github.com/TheM1N9/bari/releases/tag/v0.5.3)
 
-Open the downloaded HTML in a WebGL 2 browser. Play against the computer on Easy, Normal or Hard, share a keyboard or gamepads with a second player, or watch two computer opponents fight. Win two rounds to take the match.
+The v0.5.3 download is the previous version. The version shown here, with the title screen, tournament, eight roosters and super moves, is [game/BARI-game.html](game/BARI-game.html). Download that file and open it in a WebGL 2 browser.
 
-![Pale and red birds in the playable arena](game/poster.jpg)
+Pick one of eight roosters and fight through a five-match tournament, play a single match against the computer, share a keyboard or gamepads with a second player, or watch two computer opponents. A guided training mode teaches every move. Win two rounds to take the match.
 
-Player one uses **WASD**, **F/G/H**, **Space** and **Q**. Player two uses **arrow keys**, **J/K/L**, **I** and **U**. Press **Esc** to pause. Touch controls are available for solo play.
+![Two roosters face off in front of the BARI letters](game/poster.jpg)
+
+![Choosing a rooster](game/stills/choose.jpg)
+
+![A fight in the ring](game/stills/fight.jpg)
+
+Player one uses **WASD**, **F/G/H**, **Space**, **Q** and **E** for the super move. Player two uses **arrow keys**, **J/K/L**, **I**, **U** and **O**. Press **Esc** to pause. Touch controls are available for solo play. Sound credits are in [game/sfx](game/sfx/README.md).
 
 The game uses fictional rules and a 120 Hz simulation. The earlier film and reconstruction below are separate motion studies. [Read the Godavari research and visual references](research/Godavari.md).
 

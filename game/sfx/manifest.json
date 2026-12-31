@@ -1,0 +1,572 @@
+{
+  "peck": {
+    "files": [
+      "peck-1.m4a",
+      "peck-2.m4a",
+      "peck-3.m4a",
+      "peck-4.m4a"
+    ],
+    "gain": 0.49,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "beak contact"
+  },
+  "wing": {
+    "files": [
+      "wing-1.m4a",
+      "wing-2.m4a",
+      "wing-3.m4a"
+    ],
+    "gain": 0.68,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "wing contact"
+  },
+  "kick": {
+    "files": [
+      "kick-1.m4a",
+      "kick-2.m4a",
+      "kick-3.m4a",
+      "kick-4.m4a"
+    ],
+    "gain": 0.79,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "ground kick or flurry"
+  },
+  "leap": {
+    "files": [
+      "leap-1.m4a",
+      "leap-2.m4a",
+      "leap-3.m4a"
+    ],
+    "gain": 0.96,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "leaping kick or throw"
+  },
+  "charge": {
+    "files": [
+      "charge-1.m4a",
+      "charge-2.m4a"
+    ],
+    "gain": 0.86,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "shoulder contact"
+  },
+  "block": {
+    "files": [
+      "block-1.m4a",
+      "block-2.m4a",
+      "block-3.m4a"
+    ],
+    "gain": 0.53,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "blocked contact"
+  },
+  "down": {
+    "files": [
+      "down-1.m4a",
+      "down-2.m4a"
+    ],
+    "gain": 0.91,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "body reaches dirt"
+  },
+  "counter": {
+    "files": [
+      "counter-1.m4a"
+    ],
+    "gain": 0.57,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "layer on counter"
+  },
+  "flap": {
+    "files": [
+      "flap-1.m4a",
+      "flap-2.m4a",
+      "flap-3.m4a",
+      "flap-4.m4a",
+      "flap-5.m4a"
+    ],
+    "gain": 0.4,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "single wing beat"
+  },
+  "whiff": {
+    "files": [
+      "whiff-1.m4a",
+      "whiff-2.m4a",
+      "whiff-3.m4a",
+      "whiff-4.m4a"
+    ],
+    "gain": 0.33,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "miss or swing"
+  },
+  "ruffle": {
+    "files": [
+      "ruffle-1.m4a",
+      "ruffle-2.m4a"
+    ],
+    "gain": 0.24,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "feather shake"
+  },
+  "step": {
+    "files": [
+      "step-1.m4a",
+      "step-2.m4a",
+      "step-3.m4a",
+      "step-4.m4a",
+      "step-5.m4a"
+    ],
+    "gain": 0.205,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "footfall"
+  },
+  "launch": {
+    "files": [
+      "launch-1.m4a",
+      "launch-2.m4a"
+    ],
+    "gain": 0.46,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "takeoff"
+  },
+  "land": {
+    "files": [
+      "land-1.m4a",
+      "land-2.m4a",
+      "land-3.m4a"
+    ],
+    "gain": 0.59,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "landing"
+  },
+  "water": {
+    "files": [
+      "water-1.m4a",
+      "water-2.m4a"
+    ],
+    "gain": 0.32,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "shallow splash"
+  },
+  "lock": {
+    "files": [
+      "lock-1.m4a",
+      "lock-2.m4a"
+    ],
+    "gain": 0.5,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "grapple begins"
+  },
+  "crow": {
+    "files": [
+      "crow-1.m4a",
+      "crow-2.m4a",
+      "crow-3.m4a"
+    ],
+    "gain": 0.52,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "entrance or victory, one index per bird"
+  },
+  "cluck": {
+    "files": [
+      "cluck-1.m4a",
+      "cluck-2.m4a",
+      "cluck-3.m4a"
+    ],
+    "gain": 0.33,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "alarm"
+  },
+  "squawk": {
+    "files": [
+      "squawk-1.m4a",
+      "squawk-2.m4a",
+      "squawk-3.m4a"
+    ],
+    "gain": 0.42,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "occasional hurt reaction"
+  },
+  "super": {
+    "files": [
+      "super-1.m4a"
+    ],
+    "gain": 0.86,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "start of super windup"
+  },
+  "hawk": {
+    "files": [
+      "hawk-1.m4a"
+    ],
+    "gain": 0.7,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "active phase after windup"
+  },
+  "whirl": {
+    "files": [
+      "whirl-1.m4a"
+    ],
+    "gain": 0.61,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "active phase after windup"
+  },
+  "storm": {
+    "files": [
+      "storm-1.m4a"
+    ],
+    "gain": 0.58,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "active phase after windup"
+  },
+  "gale": {
+    "files": [
+      "gale-1.m4a"
+    ],
+    "gain": 0.65,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "active phase after windup"
+  },
+  "finishRise": {
+    "files": [
+      "finishRise-1.m4a"
+    ],
+    "gain": 0.57,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "start 600 ms before finishing impact, last 140 ms silent"
+  },
+  "finish": {
+    "files": [
+      "finish-1.m4a"
+    ],
+    "gain": 1,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "final contact, paired with finishRise"
+  },
+  "fury": {
+    "files": [
+      "fury-1.m4a"
+    ],
+    "gain": 0.43,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "meter full"
+  },
+  "slam": {
+    "files": [
+      "slam-1.m4a"
+    ],
+    "gain": 0.98,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "title"
+  },
+  "cut": {
+    "files": [
+      "cut-1.m4a",
+      "cut-2.m4a"
+    ],
+    "gain": 0.54,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "screen transition"
+  },
+  "move": {
+    "files": [
+      "move-1.m4a",
+      "move-2.m4a",
+      "move-3.m4a"
+    ],
+    "gain": 0.29,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "navigate"
+  },
+  "confirm": {
+    "files": [
+      "confirm-1.m4a"
+    ],
+    "gain": 0.53,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "confirm"
+  },
+  "back": {
+    "files": [
+      "back-1.m4a"
+    ],
+    "gain": 0.41,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "cancel"
+  },
+  "locked": {
+    "files": [
+      "locked-1.m4a"
+    ],
+    "gain": 0.59,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "select bird"
+  },
+  "round": {
+    "files": [
+      "round-1.m4a"
+    ],
+    "gain": 0.77,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "round card"
+  },
+  "fight": {
+    "files": [
+      "fight-1.m4a"
+    ],
+    "gain": 0.92,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "fight start"
+  },
+  "tick": {
+    "files": [
+      "tick-1.m4a"
+    ],
+    "gain": 0.34,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "last seconds"
+  },
+  "count": {
+    "files": [
+      "count-1.m4a"
+    ],
+    "gain": 0.69,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "down count"
+  },
+  "murmur": {
+    "files": [
+      "murmur-1.m4a"
+    ],
+    "gain": 0.15,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 12.121812499999999,
+    "bpm": 0,
+    "note": "ambient crowd crossfade"
+  },
+  "excited": {
+    "files": [
+      "excited-1.m4a"
+    ],
+    "gain": 0.29,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 10.121812499999999,
+    "bpm": 0,
+    "note": "ambient crowd crossfade"
+  },
+  "gasp": {
+    "files": [
+      "gasp-1.m4a",
+      "gasp-2.m4a"
+    ],
+    "gain": 0.42,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "heavy contact reaction"
+  },
+  "cheer": {
+    "files": [
+      "cheer-1.m4a",
+      "cheer-2.m4a"
+    ],
+    "gain": 0.45,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "crowd surge"
+  },
+  "roar": {
+    "files": [
+      "roar-1.m4a"
+    ],
+    "gain": 0.65,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "victory"
+  },
+  "menu": {
+    "files": [
+      "menu-1.m4a"
+    ],
+    "gain": 0.39,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 22.978958333333335,
+    "bpm": 84,
+    "note": "loop"
+  },
+  "fightLow": {
+    "files": [
+      "fightLow-1.m4a"
+    ],
+    "gain": 0.36,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 14.344041666666666,
+    "bpm": 135,
+    "note": "loop, sync both fight tracks at sample zero"
+  },
+  "fightHigh": {
+    "files": [
+      "fightHigh-1.m4a"
+    ],
+    "gain": 0.4,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 14.344041666666666,
+    "bpm": 135,
+    "note": "loop, sync both fight tracks at sample zero"
+  },
+  "heartbeat": {
+    "files": [
+      "heartbeat-1.m4a"
+    ],
+    "gain": 0.39,
+    "loop": true,
+    "loopStart": 0.12181249999999999,
+    "loopEnd": 8.121812499999999,
+    "bpm": 60,
+    "note": "loop"
+  },
+  "win": {
+    "files": [
+      "win-1.m4a"
+    ],
+    "gain": 0.73,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "match result"
+  },
+  "defeat": {
+    "files": [
+      "defeat-1.m4a"
+    ],
+    "gain": 0.73,
+    "loop": false,
+    "loopStart": 0,
+    "loopEnd": 0,
+    "bpm": 0,
+    "note": "match result"
+  }
+}

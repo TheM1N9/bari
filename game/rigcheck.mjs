@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const seed=Number(process.argv[2]||1000),stride=Number(process.argv[3]||10)
 assert(Number.isInteger(stride)&&stride>0)
 reseed(seed)
-const scene=new T.Scene(),rigs=[0,1].map(i=>bird(scene,i)),v=new T.Vector3()
+const scene=new T.Scene(),rigs=[0,1].map(i=>bird(scene,['abrasu','dega'][i],i)),v=new T.Vector3()
 const m=new Match().start({cpu:['hard','hard']})
 let minY=Infinity,peakMiss=0,sampled=0,part,time
 while(m.phase!=='done'&&m.w.t<600){

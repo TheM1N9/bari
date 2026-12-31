@@ -1,7 +1,7 @@
 // Fighter simulation. Every action is a reusable generator that steers springs, feet and flight.
 import * as T from 'three'
 import {V,clamp} from './solve.js'
-import {solve,limbs} from './body.js'
+import {solve,limbs,skin} from './body.js'
 import {Referee} from './rules.js'
 export const HZ=120
 const DT=1/HZ
@@ -24,7 +24,7 @@ export class Fighter{
  foeYaw(){const[a,b]=this.dir();return atan2(-b,a)}
  home(s,lead=.1){const[a,b]=F(this.yaw),[c,d]=S(this.yaw),f=.028+s*this.split-.05*sin(max(0,this.A.pitch-.5)),l=.060;return V(this.x+a*f+c*s*l+this.vx*lead,TOE,this.z+b*f+d*s*l+this.vz*lead)}
  headGoal(){const g=this.headBase(),k=clamp(this.A.reach);if(this.reachTo&&k>.01){g.lerp(this.reachTo(),k);const c=V(this.x,this.y+.04,this.z),d=g.clone().sub(c),n=d.length();if(n>.50)g.copy(c.addScaledVector(d,.50/n))}return g}
- clear(){Object.assign(this,{footGoal:null,face:null,acc:4,vmax:.5,stepRate:1,turn:9,state:'ready'});this.w0={...this.w00};for(const f of this.feet)this.drop(f);this.to({reach:0,ws:0,we:0,hs:0,roll:0,tilt:0,beak:0,lookUp:0})}
+ clear(){Object.assign(this,{footGoal:null,face:null,spin:0,grav:0,acc:4,vmax:.5,stepRate:1,turn:9,state:'ready'});this.w0={...this.w00};for(const f of this.feet)this.drop(f);this.to({reach:0,ws:0,we:0,hs:0,roll:0,tilt:0,beak:0,lookUp:0})}
  drop(f){if(!f.ctl)return;f.ctl=null;if(!this.air)f.sw={u:0,d:.15,from:f.p.clone(),to:this.home(f.s,.05),lift:.012}}
  do(g){this.clear();this.act=g;this.idle=false;return this}
  headBase(){const[a,b]=F(this.yaw),[c,d]=S(this.yaw),A=this.A;return V(this.x+a*A.hf+c*A.hs,max(.06,this.y+A.hh),this.z+b*A.hf+d*A.hs)}
@@ -35,8 +35,8 @@ export class Fighter{
   for(const c of CH){const o=w0[c];v[c]+=((G0[c]-A[c])*o*o-2*o*(c==='h'?.62:.85)*v[c])*DT;A[c]+=v[c]*DT}
   A.spread=clamp(A.spread);A.flare=clamp(A.flare,0,1.1);A.h=max(.145,A.h)
   const want=this.face===null?this.foeYaw():typeof this.face==='function'?this.face():this.face
-  const e=wrap(want-this.yaw);this.yv+=(e*this.turn*this.turn-1.9*this.turn*this.yv)*DT;this.yv=clamp(this.yv,-11,11);this.yaw+=this.yv*DT
-  if(this.air){this.vy-=G*.86*DT;this.y+=this.vy*DT;this.x+=this.vx*DT;this.z+=this.vz*DT}
+  const e=wrap(want-this.yaw);this.yv+=(e*this.turn*this.turn-1.9*this.turn*this.yv)*DT;this.yv=clamp(this.yv,-(this.spin||11),this.spin||11);this.yaw+=this.yv*DT
+  if(this.air){this.vy-=G*(this.grav||.86)*DT;this.y+=this.vy*DT;this.x+=this.vx*DT;this.z+=this.vz*DT}
   else{
    if(this.slide>0){this.slide-=DT;const k=exp(-this.drag*DT);this.vx*=k;this.vz*=k}
    else{let a=this.gx-this.x,b=this.gz-this.z;const d=hypot(a,b)||1e-6,s=min(this.vmax,d*6);a=a/d*s-this.vx;b=b/d*s-this.vz;const n=hypot(a,b)||1e-6,k=min(1,this.acc*DT/n);this.vx+=a*k;this.vz+=b*k}
@@ -70,9 +70,10 @@ export class Fighter{
   return this.over?this.over(s):s
  }
 }
-const fin=s=>{s.q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,s.pitch,'YZX'))
+const fin=(s,b)=>{s.q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,s.pitch,'YZX'))
   s.feet.forEach((f,j)=>{
     if(f.air<=0)return
+    const y0=f.p.y
     // The foot trails the vault in world space. Keep the hock folded below
     // the pelvis when the body overtakes the ankle during retraction.
     const hip=V(-.012,-.030,(j?-1:1)*.046).applyQuaternion(s.q).add(s.p)
@@ -82,6 +83,8 @@ const fin=s=>{s.q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,s.pit
      const blend=sm(.12,.08,sqrt(lateral))
      f.p.y=min(f.p.y,mix(f.p.y,hip.y-.003-clearance,blend))
     }
+    // Folding the leg may not press the foot into the bird below.
+    if(b&&f.p.y<y0-.002&&b.dist()<.9)for(let n=0;n<4&&skin(b.foe,f.p)<.016;n++)f.p.y=mix(f.p.y,y0,n===3?1:.4)
     f.p.y=max(TOE,f.p.y)
     f.air=clamp((f.p.y-TOE)/.05)
   })
@@ -93,7 +96,7 @@ export class World{
  place(places){this.b=places.map((p,i)=>new Fighter(this,i,...p));this.prev=this.now=this.b.map(b=>fin(b.snap()))}
  step(){const[a,b]=this.b;a.tick();b.tick()
   solve(this);limbs(this,DT)
-  this.ref.tick(DT);this.prev=this.now;this.now=this.b.map(b=>fin(b.snap()));this.k++;this.t=this.k*DT}
+  this.ref.tick(DT);this.prev=this.now;this.now=this.b.map(b=>fin(b.snap(),b));this.k++;this.t=this.k*DT}
 }
 // A drawing pose between two simulation steps, so slow motion stays smooth.
 export function between(p,q,u){const l=(a,b)=>a.clone().lerp(b,u),s={...q,p:l(p.p,q.p),head:l(p.head,q.head),q:p.q.clone().slerp(q.q,u),feet:q.feet.map((f,j)=>({p:l(p.feet[j].p,f.p),air:mix(p.feet[j].air,f.air,u),td:f.td,un:f.un}))};for(const k of['t','yaw','pitch','roll','spread','elev','flare','tail','beak','lookUp','tilt','ws','we','roomR','roomL'])s[k]=mix(p[k],q[k],u);return s}
