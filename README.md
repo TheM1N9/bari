@@ -1,5 +1,15 @@
 # బరి · BARI — 3D movement study
 
+## Bhimavaram footage study
+
+[Download the interactive replay](https://github.com/TheM1N9/bari/releases/download/v0.3.0/BARI-footage-replay.html) · [Watch the MP4](https://github.com/TheM1N9/bari/releases/download/v0.3.0/BARI-footage-replay.mp4) · [Read the evidence and limitations](footage/EVIDENCE.md)
+
+This separate 6.44-second reconstruction follows [ETV Andhra Pradesh’s 2017 report](https://www.youtube.com/watch?v=uy_JKqa55Us&t=30s) from 30.00 to 36.44 seconds. Select **Measured points** to compare the poses with the hand-read coordinates. Use **Ringside** or **Orbit** to inspect the reconstructed depth. The setting adapts the original lawn to BARI’s dirt ring.
+
+![Pale bird lifting off during the Bhimavaram reconstruction](footage/stills/source_35_56.jpg)
+
+## Original motion study
+
 [Download the standalone viewer](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI.html) · [Watch the replay](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI-replay.mp4) · [Download the Blender scene](https://github.com/TheM1N9/bari/releases/download/v0.2.0/BARI.blend) · [Project bundles](https://github.com/TheM1N9/bari/releases/tag/v0.2.0)
 
 ![Dega and Kaki Nemali in the Blender scene](renders/shot-42.jpg)

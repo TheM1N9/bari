@@ -45,7 +45,10 @@ function solveBird(keys,nearRight){
   keys.forEach((k,i)=>{
    const g=hits[i][j]
    if(!g){run=null;return}
-   if(run&&g.distanceTo(run.mean)<.085){run.pts.push(g);run.b=k[0];run.mean=run.pts.reduce((a,p)=>a.add(p),V()).divideScalar(run.pts.length)}
+   // A depth-only distance threshold can incorrectly join two short
+   // steps. Also bound their separation in the original image.
+   const last=run&&project(k[0],run.mean),mark=k[3+j]
+   if(run&&g.distanceTo(run.mean)<.085&&Math.hypot((last[0]-mark[0])*656,(last[1]-mark[1])*480)<27){run.pts.push(g);run.b=k[0];run.mean=run.pts.reduce((a,p)=>a.add(p),V()).divideScalar(run.pts.length)}
    else{run={pts:[g],a:k[0],b:k[0],mean:g.clone()};runs.push(run)}
   })
   const air=keys.map((k,i)=>k[3+j]&&k[3+j][2]==='a'?{t:k[0],p:plane(k[0],k[3+j],depth(k[0])+(j?-.045:.045))}:null).filter(Boolean)
@@ -60,7 +63,7 @@ function solveBird(keys,nearRight){
   const local=[0,1].map(j=>{
    const side=j?-1:1,{runs,air}=feet[j]
    const on=runs.find(r=>t>=r.a-1e-6&&t<=r.b+1e-6)
-   if(on)return{p:on.mean.clone(),air:0}
+   if(on)return{p:on.mean.clone(),air:0,planted:on.a}
    const marks=[...runs.flatMap(r=>[{t:r.a,p:r.mean,g:1},{t:r.b,p:r.mean,g:1}]),...air].sort((a,b)=>a.t-b.t)
    let A=marks.filter(m=>m.t<=t).at(-1),Z=marks.find(m=>m.t>t)
    // Hidden in flight: tucked below the hips.
@@ -70,7 +73,7 @@ function solveBird(keys,nearRight){
    const hidden=keys.some(k=>k[3+j]===null&&k[0]>A.t&&k[0]<Z.t)
    if(hidden)p.lerp(tuck,Math.min(1,Math.sin(Math.PI*clamp((t-A.t)/span))*1.6))
    else if(A.g&&Z.g)p.y+=Math.sin(Math.PI*u)*Math.min(.05,A.p.distanceTo(Z.p)*.45)
-   return{p,air:clamp((p.y-TOE)/.05)}
+   return{p,air:clamp((p.y-TOE)/.05),planted:null}
   })
   s.feet=nearRight?local:[local[1],local[0]] // [right,left]
   return s
